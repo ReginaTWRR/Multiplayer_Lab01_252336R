@@ -40,10 +40,6 @@ int main(void)
     int         ClientAddressLen;                   // Length for client sockaddr_in.
     int         Result = 0;                         // Return value for function result
 
-    // Define the welcome message
-    char WelcomeMessage[] = "Welcome to the TCP Echo Server. Type help to see a list of commands.";
-    int WelcomeMessageLength = strlen(WelcomeMessage);
-
     // Define the help command
     ClientCommand HelpCommand = ClientCommand(
         "help",
@@ -64,6 +60,27 @@ int main(void)
     );
 
     // Define the close command
+    ClientCommand CloseCommand = ClientCommand(
+        "close self",
+        [&]() -> bool
+        {
+            std::string Message = "Request approved. Closing client...";
+            int MessageLength = Message.length();
+
+            Result = send(ConnectedSocket, Message.c_str(), MessageLength, 0);
+            if (Result == SOCKET_ERROR)
+            {
+                printf("Send failed: %d\n", WSAGetLastError());
+                return false;
+            }
+            
+            return true;
+        }
+    );
+
+    // Define the welcome message
+    char WelcomeMessage[] = "Welcome to the TCP Echo Server. Type help to see a list of commands.";
+    int WelcomeMessageLength = strlen(WelcomeMessage);
 
     ///----------------------
     /// 1. Initiate use of the Winsock Library by a process
@@ -183,10 +200,17 @@ int main(void)
                 break;
             }
 
-            // Check if we have received the help command from the client
+            // Check if we have received a command from the client
             if (MessageBuffer == HelpCommand.Command)
             {
                 if (HelpCommand.Execute() == false)
+                {
+                    break;
+                }
+            }
+            else if (MessageBuffer == CloseCommand.Command)
+            {
+                if (CloseCommand.Execute() == false)
                 {
                     break;
                 }
