@@ -15,21 +15,60 @@
 #define DEFAULT_BUFLEN 1024
 #define DEFAULT_PORT   9876
 
+#include <string>
+#include <functional>
+
+struct ClientCommand
+{
+    std::string Command{};
+    std::function<bool(void)> Execute{};
+
+    ClientCommand(const std::string& Command, const std::function<bool(void)>& Execute)
+        : Command{ Command }, Execute{ Execute }
+    {
+    }
+};
+
 int main(void)
 {
-    WSADATA     wsaData;                           // Variable to initialize Winsock
-    SOCKET      ServerSocket = INVALID_SOCKET;  // Server socket for accept client
-    SOCKET      ConnectedSocket = INVALID_SOCKET;  // Connected socket from client
-    sockaddr_in ServerAddress;                     // Server address
-    sockaddr_in ClientAddress;                     // Client address
-    char        MessageBuffer[DEFAULT_BUFLEN];     // Message buffer to recv from socket
-    int         ClientAddressLen;                  // Length for client sockaddr_in.
-    int         Result = 0;                        // Return value for function result
+    WSADATA     wsaData;                            // Variable to initialize Winsock
+    SOCKET      ServerSocket = INVALID_SOCKET;      // Server socket for accept client
+    SOCKET      ConnectedSocket = INVALID_SOCKET;   // Connected socket from client
+    sockaddr_in ServerAddress;                      // Server address
+    sockaddr_in ClientAddress;                      // Client address
+    char        MessageBuffer[DEFAULT_BUFLEN];      // Message buffer to recv from socket
+    int         ClientAddressLen;                   // Length for client sockaddr_in.
+    int         Result = 0;                         // Return value for function result
+
+    // Define the welcome message
+    char WelcomeMessage[] = "Welcome to the TCP Echo Server. Type help to see a list of commands.";
+    int WelcomeMessageLength = strlen(WelcomeMessage);
+
+    // Define the help command
+    ClientCommand HelpCommand = ClientCommand(
+        "help",
+        [&]() -> bool
+        {
+            std::string Message = "There are no commands right now...";
+            int MessageLength = Message.length();
+
+            Result = send(ConnectedSocket, Message.c_str(), MessageLength, 0);
+            if (Result == SOCKET_ERROR)
+            {
+                printf("Send failed: %d\n", WSAGetLastError());
+                return false;
+            }
+
+            return true;
+        }
+    );
+
+    // Define the close command
 
     ///----------------------
     /// 1. Initiate use of the Winsock Library by a process
     Result = WSAStartup(MAKEWORD(2, 2), &wsaData);
-    if (NO_ERROR != Result)
+    if (Result != NO_ERROR)
     {
         printf("Error at WSAStartup()\n");
         return 1;
@@ -42,7 +81,7 @@ int main(void)
     ///----------------------
     /// 2. Create a new socket for application
     ServerSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-    if (INVALID_SOCKET == ServerSocket)
+    if (ServerSocket == INVALID_SOCKET)
     {
         printf("socket function failed with error: %u\n", WSAGetLastError());
         WSACleanup();
@@ -62,8 +101,8 @@ int main(void)
 
     ///----------------------
     /// 3-2. Bind the socket with server address & port number
-    if (SOCKET_ERROR == bind(ServerSocket, (SOCKADDR*)&ServerAddress,
-        sizeof(ServerAddress)))
+    Result = bind(ServerSocket, (SOCKADDR*)&ServerAddress, sizeof(ServerAddress));
+    if (Result == SOCKET_ERROR)
     {
         printf("bind failed with error %u\n", WSAGetLastError());
         closesocket(ServerSocket);
@@ -78,7 +117,8 @@ int main(void)
     ///----------------------
     /// 4. Places a socket in a state in which it is listening for an incoming
     ///    connection.
-    if (SOCKET_ERROR == listen(ServerSocket, SOMAXCONN))
+    Result = listen(ServerSocket, SOMAXCONN);
+    if (Result == SOCKET_ERROR)
     {
         printf("listen function failed with error: %d\n", WSAGetLastError());
         closesocket(ServerSocket);
@@ -86,65 +126,90 @@ int main(void)
         return 1;
     }
 
-    printf("Waiting for client to connect...\n");
-    ///----------------------
-    /// 5. Permits an incoming connection attempt on a socket
-    ClientAddressLen = sizeof(ClientAddress);
-    ConnectedSocket = accept(ServerSocket, (struct sockaddr*)&ClientAddress,
-        &ClientAddressLen);
-    if (INVALID_SOCKET == ConnectedSocket)
-    {
-        printf("accept failed with error: %ld\n", WSAGetLastError());
-        closesocket(ServerSocket);
-        WSACleanup();
-        return 1;
-    }
-    else
-    {
-        printf("Client connected. IP Address : %d.%d.%d.%d, Port Number :%d\n",
-            ClientAddress.sin_addr.S_un.S_un_b.s_b1,
-            ClientAddress.sin_addr.S_un.S_un_b.s_b2,
-            ClientAddress.sin_addr.S_un.S_un_b.s_b3,
-            ClientAddress.sin_addr.S_un.S_un_b.s_b4,
-            ntohs(ClientAddress.sin_port));
-
-    }
-
-    ///----------------------
-    /// 6. Send & receive the data on a connected socket
     while (1)
     {
-        memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
-        Result = recv(ConnectedSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
-        if (0 < Result)
+        printf("Waiting for client to connect...\n");
+
+        ///----------------------
+        /// 5. Permits an incoming connection attempt on a socket
+        ClientAddressLen = sizeof(ClientAddress);
+        ConnectedSocket = accept(ServerSocket, (struct sockaddr*)&ClientAddress,
+            &ClientAddressLen);
+
+        if (ConnectedSocket == INVALID_SOCKET)
         {
-            printf("Bytes received  : %d\n", Result);
-            printf("Buffer received : %s\n", MessageBuffer);
-        }
-        else if (0 == Result)
-        {
-            printf("Connection closed\n");
-            break;
+            printf("accept failed with error: %ld\n", WSAGetLastError());
+            closesocket(ServerSocket);
+            WSACleanup();
+            return 1;
         }
         else
         {
-            printf("Recv failed: %d\n", WSAGetLastError());
-            break;
+            printf("Client connected. IP Address : %d.%d.%d.%d, Port Number :%d\n",
+                ClientAddress.sin_addr.S_un.S_un_b.s_b1,
+                ClientAddress.sin_addr.S_un.S_un_b.s_b2,
+                ClientAddress.sin_addr.S_un.S_un_b.s_b3,
+                ClientAddress.sin_addr.S_un.S_un_b.s_b4,
+                ntohs(ClientAddress.sin_port));
         }
 
-        /// Echo same message to client
-        Result = send(ConnectedSocket, MessageBuffer, Result, 0);
-        if (SOCKET_ERROR == Result)
+        // Send a welcome message to the client
+        Result = send(ConnectedSocket, WelcomeMessage, WelcomeMessageLength, 0);
+        if (Result == SOCKET_ERROR)
         {
             printf("Send failed: %d\n", WSAGetLastError());
             break;
         }
-        printf("Bytes sent : %d\n", Result);
+        
+        ///----------------------
+        /// 6. Send & receive the data on a connected socket
+        while (1)
+        {
+            memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
+            Result = recv(ConnectedSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
+            if (0 < Result)
+            {
+                printf("Bytes received  : %d\n", Result);
+                printf("Buffer received : %s\n", MessageBuffer);
+            }
+            else if (0 == Result)
+            {
+                printf("Connection closed\n");
+                break;
+            }
+            else
+            {
+                printf("Recv failed: %d\n", WSAGetLastError());
+                break;
+            }
+
+            // Check if we have received the help command from the client
+            if (MessageBuffer == HelpCommand.Command)
+            {
+                if (HelpCommand.Execute() == false)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                /// Echo same message to client
+                Result = send(ConnectedSocket, MessageBuffer, Result, 0);
+                if (Result == SOCKET_ERROR)
+                {
+                    printf("Send failed: %d\n", WSAGetLastError());
+                    break;
+                }
+                printf("Bytes sent : %d\n", Result);
+            }
+        }
+
+        // Close the client socket when the connection is lost
+        closesocket(ConnectedSocket);
     }
 
     ///----------------------
     /// 7. Closes an existing socket
-    closesocket(ConnectedSocket);
     closesocket(ServerSocket);
 
     ///----------------------

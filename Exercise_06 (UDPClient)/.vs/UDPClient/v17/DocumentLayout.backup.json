@@ -1,7 +1,12 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\UDPClient\\",
-  "Documents": [],
+  "WorkspaceRootPath": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_06 (UDPClient)\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{03DCFE08-0687-49CB-A3AA-DE65612EFE79}|UDPClient.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_06 (UDPClient)\\simple_udp_echo_client.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{03DCFE08-0687-49CB-A3AA-DE65612EFE79}|UDPClient.vcxproj|solutionrelative:simple_udp_echo_client.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,8 +14,22 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 0,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "simple_udp_echo_client.cpp",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_06 (UDPClient)\\simple_udp_echo_client.cpp",
+              "RelativeDocumentMoniker": "simple_udp_echo_client.cpp",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_06 (UDPClient)\\simple_udp_echo_client.cpp",
+              "RelativeToolTip": "simple_udp_echo_client.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-10-22T03:32:14.97Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:135:0:{75188d03-9892-4ae2-abf1-207126247ce5}"

@@ -72,6 +72,15 @@ int main(void)
 
     printf("Connected to server.\n");
 
+    // Receive the welcome message from the client
+    memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
+    Result = recv(ConnectSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
+
+    if (0 < Result)
+    {
+        printf("Message received : %s\n", MessageBuffer);
+    }
+
     /// Receive until the peer closes the connection
     while (1)
     {
@@ -100,6 +109,7 @@ int main(void)
 
         memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
         Result = recv(ConnectSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
+
         if (0 < Result)
         {
             printf("Bytes received   : %d\n", Result);
@@ -114,6 +124,7 @@ int main(void)
             printf("Recv failed: %d\n", WSAGetLastError());
             break;
         }
+
         printf("Bytes sent : %d\n", Result);
     }
 

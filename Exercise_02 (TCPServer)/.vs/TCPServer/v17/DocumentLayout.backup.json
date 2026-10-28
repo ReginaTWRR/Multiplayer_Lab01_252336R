@@ -1,9 +1,9 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_01\\TCPServer\\",
+  "WorkspaceRootPath": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_02 (TCPServer)\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_01\\TCPServer\\simple_tcp_echo_server.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_02 (TCPServer)\\simple_tcp_echo_server.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:simple_tcp_echo_server.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
@@ -20,11 +20,11 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "simple_tcp_echo_server.cpp",
-              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_01\\TCPServer\\simple_tcp_echo_server.cpp",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_02 (TCPServer)\\simple_tcp_echo_server.cpp",
               "RelativeDocumentMoniker": "simple_tcp_echo_server.cpp",
-              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_01\\TCPServer\\simple_tcp_echo_server.cpp",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\Exercise_02 (TCPServer)\\simple_tcp_echo_server.cpp",
               "RelativeToolTip": "simple_tcp_echo_server.cpp",
-              "ViewState": "AgIAAHMAAAAAAAAAAAAAAIEAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAAKIAAAAAAAAAAAAhwLEAAAARAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-10-21T08:02:57.907Z",
               "IsPinned": true,
