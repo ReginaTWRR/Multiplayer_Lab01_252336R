@@ -1,0 +1,7 @@
+﻿  CommandManager.cpp
+  main.cpp
+  MessageSender.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\TCP_Server\MessageSender.cpp(10,23): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+  TCPServer.cpp
+  Generating Code...
+  TCPServer.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\TCP_Server\x64\Debug\TCPServer.exe

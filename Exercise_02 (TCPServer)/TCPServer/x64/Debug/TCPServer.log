@@ -1,5 +1,0 @@
-﻿  simple_tcp_echo_server.cpp
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Exercise_02 (TCPServer)\simple_tcp_echo_server.cpp(49,31): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Exercise_02 (TCPServer)\simple_tcp_echo_server.cpp(68,31): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Exercise_02 (TCPServer)\simple_tcp_echo_server.cpp(83,30): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
-  TCPServer.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Exercise_02 (TCPServer)\x64\Debug\TCPServer.exe
