@@ -125,15 +125,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="ClientCommand.cpp" />
+    <ClCompile Include="ConnectionManager.cpp" />
     <ClCompile Include="CommandManager.cpp" />
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="MessageSender.cpp" />
     <ClCompile Include="TCPServer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ClientCommand.h" />
+    <ClInclude Include="ClientConnection.h" />
+    <ClInclude Include="ConnectionManager.h" />
     <ClInclude Include="CommandManager.h" />
-    <ClInclude Include="MessageSender.h" />
     <ClInclude Include="Singleton.h" />
     <ClInclude Include="TCPServer.h" />
   </ItemGroup>
