@@ -19,6 +19,7 @@ private:
 	~CommandManager() = default;
 
 	void DefineCommands();
+	bool PrintAllCommands();
 
 	std::vector<ClientCommand> commands;
 

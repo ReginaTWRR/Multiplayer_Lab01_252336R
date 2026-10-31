@@ -12,16 +12,17 @@ void CommandManager::DefineCommands()
     commands = {
         // Help command
         ClientCommand(
-            "help",
+            {"/help", "/h"},
+            "See a list of all commands available.",
             [this]() -> bool
             {
-                std::string Message = "There are no commands right now...";
-                return msgSender->RequestSend(Message);
+                return PrintAllCommands();
             }
         ),
-        // Close command
+        // Quit command
         ClientCommand(
-            "close self",
+            {"/quit", "/exit", "/close"},
+            "Exit the server and quit the client.",
             [this]() -> bool
             {
                 std::string Message = "Request approved. Closing client...";
@@ -31,11 +32,23 @@ void CommandManager::DefineCommands()
     };
 }
 
+bool CommandManager::PrintAllCommands()
+{
+    std::string print = "\n";
+
+    for (const ClientCommand& command : commands)
+    {
+        print += command.GetPrint() + "\n";
+    }
+
+    return msgSender->RequestSend(print);
+}
+
 const ClientCommand* CommandManager::CheckReceivedCommand(char messageBuffer[])
 {
     for (const ClientCommand& command : commands)
     {
-        if (messageBuffer == command.Command)
+        if (command.CheckReceivedCommand(messageBuffer))
         {
             return &command;
         }

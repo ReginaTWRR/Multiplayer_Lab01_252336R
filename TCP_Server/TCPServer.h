@@ -17,7 +17,7 @@
 #include "MessageSender.h"
 #include "CommandManager.h"
 
-const std::string welcomeMsg = "Welcome to the TCP Server. Type help to see a list of commands.";
+const std::string welcomeMsg = "Welcome to the TCP Server. Type /help to see a list of commands.";
 
 class TCPServer final : public Singleton<TCPServer>
 {

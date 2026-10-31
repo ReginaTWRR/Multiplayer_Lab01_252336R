@@ -3,6 +3,18 @@
   "WorkspaceRootPath": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\CommandManager.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:CommandManager.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\ClientCommand.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:ClientCommand.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\ClientCommand.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:ClientCommand.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
@@ -17,10 +29,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\TCPServer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:TCPServer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\CommandManager.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D6B423DA-51CB-495C-BFB8-69BE07DCCA7B}|TCPServer.vcxproj|solutionrelative:CommandManager.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
   "DocumentGroupContainers": [
@@ -30,11 +38,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 17,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 3,
               "Title": "main.cpp",
               "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\main.cpp",
               "RelativeDocumentMoniker": "main.cpp",
@@ -96,51 +104,81 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 1,
+              "Title": "ClientCommand.cpp",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\ClientCommand.cpp",
+              "RelativeDocumentMoniker": "ClientCommand.cpp",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\ClientCommand.cpp",
+              "RelativeToolTip": "ClientCommand.cpp",
+              "ViewState": "AgIAAB0AAAAAAAAAAAAUwDEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-10-31T10:47:36.356Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ClientCommand.h",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\ClientCommand.h",
+              "RelativeDocumentMoniker": "ClientCommand.h",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\ClientCommand.h",
+              "RelativeToolTip": "ClientCommand.h",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-10-31T10:41:38.912Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
               "Title": "TCPServer.cpp",
               "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\TCPServer.cpp",
               "RelativeDocumentMoniker": "TCPServer.cpp",
               "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\TCPServer.cpp",
               "RelativeToolTip": "TCPServer.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAIUAAAAAAAAAAAAhwJQAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-10-31T03:35:12.044Z"
+              "WhenOpened": "2026-10-31T03:35:12.044Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "TCPServer.h",
               "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\TCPServer.h",
               "RelativeDocumentMoniker": "TCPServer.h",
               "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\TCPServer.h",
               "RelativeToolTip": "TCPServer.h",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAAABgAAAAHAAAAAAAAAA==",
+              "ViewState": "AgIAABUAAAAAAAAAAAAAAC8AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-10-31T03:35:11.414Z"
+              "WhenOpened": "2026-10-31T03:35:11.414Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 0,
               "Title": "CommandManager.cpp",
               "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\CommandManager.cpp",
               "RelativeDocumentMoniker": "CommandManager.cpp",
               "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\CommandManager.cpp",
               "RelativeToolTip": "CommandManager.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAYAAAAAAAAAA==",
+              "ViewState": "AgIAAB0AAAAAAAAAAAAAACwAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-10-31T05:28:42.087Z"
+              "WhenOpened": "2026-10-31T05:28:42.087Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 5,
               "Title": "CommandManager.h",
               "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\CommandManager.h",
               "RelativeDocumentMoniker": "CommandManager.h",
               "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Server\\CommandManager.h",
               "RelativeToolTip": "CommandManager.h",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAABoAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-10-31T05:28:41.114Z"
+              "WhenOpened": "2026-10-31T05:28:41.114Z",
+              "EditorCaption": ""
             }
           ]
         }
