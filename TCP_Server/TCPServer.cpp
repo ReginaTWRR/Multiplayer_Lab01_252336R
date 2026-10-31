@@ -1,5 +1,10 @@
 #include "TCPServer.h"
 
+TCPServer::TCPServer()
+{
+    memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
+}
+
 bool TCPServer::Init()
 {
 	msgSender = &MessageSender::GetInstance();
@@ -24,7 +29,6 @@ bool TCPServer::StartServer()
     Result = WSAStartup(MAKEWORD(2, 2), &wsaData);
     if (Result != NO_ERROR)
     {
-        // Terminate the program immediately
         printf("Error at WSAStartup()\n");
         return false;
     }

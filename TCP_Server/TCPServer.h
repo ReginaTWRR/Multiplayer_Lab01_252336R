@@ -1,4 +1,4 @@
-// TCPServer: A class to organise and store data and functions related to the server.
+// TCPServer: A class to store and organise data and functions related to the server.
 #pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -37,7 +37,7 @@ public:
     int         Result = 0;		                    // Return value for function result
 
 private:
-    TCPServer() = default;
+    TCPServer();
     ~TCPServer() = default;
 
     bool StartServer();

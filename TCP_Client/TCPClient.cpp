@@ -1,44 +1,19 @@
-//------------------------------
-// Lab02.Exercise3
-// Simple TCP/IP Echo Client
-// Filename : simple_tcp_echo_client.cpp
-//
+#include "TCPClient.h"
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef _WINSOCK_DEPRECATED_NO_WARNINGS
-#define _WINSOCK_DEPRECATED_NO_WARNINGS
-#endif
-
-#include <winsock2.h>
-#include <stdio.h>
-
-/// Link with ws2_32.lib
-#pragma comment(lib, "Ws2_32.lib")
-
-#define DEFAULT_BUFLEN 1024
-#define DEFAULT_PORT   9876
-
-int main(void)
+TCPClient::TCPClient()
 {
-    ///----------------------
-    /// Declare and initialize variables.
-    WSADATA     wsaData;                        // Variable to initialize Winsock
-    SOCKET      ConnectSocket = INVALID_SOCKET; // Socket to connect to server
-    sockaddr_in ServerAddress;                // Socket address to connect to server
-    char        MessageBuffer[DEFAULT_BUFLEN];  // Buffer to recv from socket
-    int         BufferLen;                      // Length of the message buffer
-    int         Result;                         // Return value for function result
-    int         i;
+	memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
+}
 
+bool TCPClient::Init()
+{
     ///----------------------
     /// 1. Initiate use of the Winsock Library by a process
     Result = WSAStartup(MAKEWORD(2, 2), &wsaData);
     if (NO_ERROR != Result)
     {
         printf("WSAStartup failed: %d\n", Result);
-        return 1;
+        return false;
     }
 
     ///----------------------
@@ -81,6 +56,11 @@ int main(void)
         printf("Message received : %s\n", MessageBuffer);
     }
 
+	return true;
+}
+
+void TCPClient::Run()
+{
     /// Receive until the peer closes the connection
     while (1)
     {
@@ -101,9 +81,7 @@ int main(void)
         if (SOCKET_ERROR == (Result = send(ConnectSocket, MessageBuffer, BufferLen, 0)))
         {
             printf("Send failed: %d\n", WSAGetLastError());
-            closesocket(ConnectSocket);
-            WSACleanup();
-            return 1;
+            return;
         }
         printf("Bytes sent: %ld\n", Result);
 
@@ -127,10 +105,18 @@ int main(void)
 
         printf("Bytes sent : %d\n", Result);
     }
+}
 
+void TCPClient::Exit()
+{
     /// 5. close & cleanup
-    closesocket(ConnectSocket);
-    WSACleanup();
+    // Close
+    if (ConnectSocket != INVALID_SOCKET)
+    {
+        closesocket(ConnectSocket);
+        ConnectSocket = INVALID_SOCKET;
+    }
 
-    return 0;
+    // Cleanup
+    WSACleanup();
 }

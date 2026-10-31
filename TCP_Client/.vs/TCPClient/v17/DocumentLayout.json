@@ -3,8 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\simple_tcp_echo_client.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|solutionrelative:simple_tcp_echo_client.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|solutionrelative:main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\TCPClient.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|solutionrelative:TCPClient.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\TCPClient.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{663D2C81-608C-409B-BD2E-F84CFDF2600A}|TCPClient.vcxproj|solutionrelative:TCPClient.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
   "DocumentGroupContainers": [
@@ -19,15 +27,41 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "simple_tcp_echo_client.cpp",
-              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\simple_tcp_echo_client.cpp",
-              "RelativeDocumentMoniker": "simple_tcp_echo_client.cpp",
-              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\simple_tcp_echo_client.cpp",
-              "RelativeToolTip": "simple_tcp_echo_client.cpp",
-              "ViewState": "AgIAAGcAAAAAAAAAAAAAAHQAAAAJAAAAAAAAAA==",
+              "Title": "main.cpp",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\main.cpp",
+              "RelativeDocumentMoniker": "main.cpp",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\main.cpp",
+              "RelativeToolTip": "main.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-10-21T08:07:06.838Z",
               "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "TCPClient.cpp",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\TCPClient.cpp",
+              "RelativeDocumentMoniker": "TCPClient.cpp",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\TCPClient.cpp",
+              "RelativeToolTip": "TCPClient.cpp",
+              "ViewState": "AgIAADUAAAAAAAAAAAAAAHoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-10-31T10:08:30.799Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "TCPClient.h",
+              "DocumentMoniker": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\TCPClient.h",
+              "RelativeDocumentMoniker": "TCPClient.h",
+              "ToolTip": "C:\\Users\\Regina\\source\\repos\\Multiplayer_Lab01_252336R\\TCP_Client\\TCPClient.h",
+              "RelativeToolTip": "TCPClient.h",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAACYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-10-31T10:08:27.69Z",
               "EditorCaption": ""
             },
             {
