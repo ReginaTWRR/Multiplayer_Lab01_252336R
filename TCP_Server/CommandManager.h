@@ -1,18 +1,20 @@
 // CommandManager: A class to manage all ClientCommands available to users.
 #pragma once
 
+#include <WinSock2.h>
 #include <vector>
 
 #include "Singleton.h"
 #include "ClientCommand.h"
-#include "MessageSender.h"
 
 class CommandManager final : public Singleton<CommandManager>
 {
 	friend class Singleton<CommandManager>;
 public:
 	void Init();
-	const ClientCommand* CheckReceivedCommand(char messageBuffer[]);
+	const ClientCommand* CheckReceivedCommand(
+		SOCKET& commandSender, char messageBuffer[]
+	);
 
 private:
 	CommandManager() = default;
@@ -22,6 +24,5 @@ private:
 	bool PrintAllCommands();
 
 	std::vector<ClientCommand> commands;
-
-	MessageSender* msgSender{};
+	SOCKET* commandSender{};
 };

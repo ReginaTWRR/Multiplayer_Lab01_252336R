@@ -1,17 +1,9 @@
 #include "TCPServer.h"
 
-TCPServer::TCPServer()
-{
-    memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
-}
-
 bool TCPServer::Init()
 {
-	msgSender = &MessageSender::GetInstance();
-	msgSender->Init(ConnectedSocket);
-
-	commandMan = &CommandManager::GetInstance();
-	commandMan->Init();
+    connectionMan = &ConnectionManager::GetInstance();
+    connectionMan->Init();
 
     if (!StartServer())
     {
@@ -89,79 +81,13 @@ void TCPServer::Run()
     {
         printf("Waiting for client to connect...\n");
 
-        ///----------------------
-        /// 5. Permits an incoming connection attempt on a socket
-        ClientAddressLen = sizeof(ClientAddress);
-        ConnectedSocket = accept(ServerSocket, (struct sockaddr*)&ClientAddress,
-            &ClientAddressLen);
+        SOCKET ConnectedSocket = connectionMan->TryConnect(ServerSocket);
 
-        if (ConnectedSocket == INVALID_SOCKET)
-        {
-            printf("accept failed with error: %ld\n", WSAGetLastError());
-            return;
-        }
-        else
-        {
-            printf("Client connected. IP Address : %d.%d.%d.%d, Port Number :%d\n",
-                ClientAddress.sin_addr.S_un.S_un_b.s_b1,
-                ClientAddress.sin_addr.S_un.S_un_b.s_b2,
-                ClientAddress.sin_addr.S_un.S_un_b.s_b3,
-                ClientAddress.sin_addr.S_un.S_un_b.s_b4,
-                ntohs(ClientAddress.sin_port));
-        }
+        if (ConnectedSocket == INVALID_SOCKET) break;
 
-        // Send a welcome message to the client
-        if (msgSender->RequestSend(welcomeMsg) == false)
-        {
-            break;
-        }
+        connectionMan->RunConnection(ConnectedSocket);
 
-        ///----------------------
-        /// 6. Send & receive the data on a connected socket
-        while (1)
-        {
-            memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
-            Result = recv(ConnectedSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
-            if (0 < Result)
-            {
-                printf("Bytes received  : %d\n", Result);
-                printf("Buffer received : %s\n", MessageBuffer);
-            }
-            else if (0 == Result)
-            {
-                printf("Connection closed\n");
-                break;
-            }
-            else
-            {
-                printf("Recv failed: %d\n", WSAGetLastError());
-                break;
-            }
-
-            // Check if we have received a command from the client
-            const ClientCommand* command = commandMan->CheckReceivedCommand(MessageBuffer);
-            if (command != nullptr)
-            {
-                if (command->Execute() == false)
-                {
-                    break;
-                }
-            }
-            else
-            {
-                /// Echo same message to client
-                Result = send(ConnectedSocket, MessageBuffer, Result, 0);
-                if (Result == SOCKET_ERROR)
-                {
-                    printf("Send failed: %d\n", WSAGetLastError());
-                    break;
-                }
-                printf("Bytes sent : %d\n", Result);
-            }
-        }
-
-        // Close the client socket when the connection is lost
-        closesocket(ConnectedSocket);
+        connectionMan->CloseConnection(ConnectedSocket);
     }
 }
 

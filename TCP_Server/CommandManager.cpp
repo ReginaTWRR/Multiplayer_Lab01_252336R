@@ -1,34 +1,33 @@
 #include "CommandManager.h"
+#include "ConnectionManager.h"
 
 void CommandManager::Init()
 {
-    msgSender = &MessageSender::GetInstance();
-
     DefineCommands();
 }
 
 void CommandManager::DefineCommands()
 {
     commands = {
-        // Help command
-        ClientCommand(
+        // Help
+        ClientCommand{
             {"/help", "/h"},
             "See a list of all commands available.",
             [this]() -> bool
             {
                 return PrintAllCommands();
             }
-        ),
-        // Quit command
-        ClientCommand(
-            {"/quit", "/exit", "/close"},
+        },
+        // Quit
+        ClientCommand{
+            {"/quit", "/exit", "/close", "/q"},
             "Exit the server and quit the client.",
             [this]() -> bool
             {
-                std::string Message = "Request approved. Closing client...";
-                return msgSender->RequestSend(Message);
+                ConnectionManager* connectionMan = &ConnectionManager::GetInstance();
+                return connectionMan->RequestCloseConnection(*commandSender);
             }
-        )
+        }
     };
 }
 
@@ -41,11 +40,17 @@ bool CommandManager::PrintAllCommands()
         print += command.GetPrint() + "\n";
     }
 
-    return msgSender->RequestSend(print);
+    ConnectionManager* connectionMan = &ConnectionManager::GetInstance();
+
+    return connectionMan->SendAMessage(*commandSender, print);
 }
 
-const ClientCommand* CommandManager::CheckReceivedCommand(char messageBuffer[])
+const ClientCommand* CommandManager::CheckReceivedCommand(
+    SOCKET& commandSender, char messageBuffer[]
+)
 {
+    this->commandSender = &commandSender;
+
     for (const ClientCommand& command : commands)
     {
         if (command.CheckReceivedCommand(messageBuffer))

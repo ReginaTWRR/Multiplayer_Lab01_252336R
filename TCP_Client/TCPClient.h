@@ -35,4 +35,6 @@ private:
     int         BufferLen{};                        // Length of the message buffer
     int         Result{};                           // Return value for function result
     int         i{};
+
+    bool isDebugging = false;
 };

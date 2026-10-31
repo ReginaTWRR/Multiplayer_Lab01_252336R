@@ -53,7 +53,12 @@ bool TCPClient::Init()
 
     if (0 < Result)
     {
-        printf("Message received : %s\n", MessageBuffer);
+        if (isDebugging)
+        {
+            printf("Message received : ");
+        }
+
+        printf("%s \n", MessageBuffer);
     }
 
 	return true;
@@ -64,7 +69,7 @@ void TCPClient::Run()
     /// Receive until the peer closes the connection
     while (1)
     {
-        printf("Enter messages : ");
+        printf("<###>");
 
         for (i = 0; i < (DEFAULT_BUFLEN - 1); i++)
         {
@@ -83,15 +88,24 @@ void TCPClient::Run()
             printf("Send failed: %d\n", WSAGetLastError());
             return;
         }
-        printf("Bytes sent: %ld\n", Result);
+
+        if (isDebugging)
+        {
+            printf("Bytes sent: %ld\n", Result);
+        }
 
         memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
         Result = recv(ConnectSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
 
         if (0 < Result)
         {
-            printf("Bytes received   : %d\n", Result);
-            printf("Message received : %s\n", MessageBuffer);
+            if (isDebugging)
+            {
+                printf("Bytes received   : %d\n", Result);
+                printf("Message received : ");
+            }
+
+            printf("%s \n", MessageBuffer);
         }
         else if (0 == Result)
         {
@@ -103,7 +117,17 @@ void TCPClient::Run()
             break;
         }
 
-        printf("Bytes sent : %d\n", Result);
+        if (isDebugging)
+        {
+            printf("Bytes sent : %d\n", Result);
+        }
+
+        // If the response is close, close the connection and terminate
+        if (!strcmp("<RTN CLOSE_OK>", MessageBuffer))
+        {
+            printf("Request approved. Closing client...");
+            break;
+        }
     }
 }
 
