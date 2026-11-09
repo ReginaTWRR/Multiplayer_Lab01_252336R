@@ -1,0 +1,18 @@
+﻿  main.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(125,28): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'SOCKET'
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(125,28):
+      consider using '%lld' in the format string
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(125,28):
+      consider using '%Id' in the format string
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(125,28):
+      consider using '%I64d' in the format string
+  
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(131,28): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'SOCKET'
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(131,28):
+      consider using '%lld' in the format string
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(131,28):
+      consider using '%Id' in the format string
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\main.cpp(131,28):
+      consider using '%I64d' in the format string
+  
+  MultiplexingClient.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\x64\Debug\MultiplexingClient.exe
