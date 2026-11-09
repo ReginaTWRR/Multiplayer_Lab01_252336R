@@ -124,6 +124,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MessageBroadcaster.cpp" />
+    <ClCompile Include="MultiplexingServer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="MessageBroadcaster.h" />
+    <ClInclude Include="MultiplexingServer.h" />
+    <ClInclude Include="Singleton.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

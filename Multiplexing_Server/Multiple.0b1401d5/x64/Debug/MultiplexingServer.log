@@ -1,36 +1,15 @@
-﻿  main.cpp
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(21,46): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(35,23): warning C4018: '<': signed/unsigned mismatch
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(57,47): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(60,50): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(66,23): warning C4018: '<': signed/unsigned mismatch
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(75,23): warning C4018: '<': signed/unsigned mismatch
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(118,47): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(127,47): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(138,46): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(147,46): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(237,28): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'SOCKET'
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(237,28):
-      consider using '%lld' in the format string
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(237,28):
-      consider using '%Id' in the format string
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(237,28):
-      consider using '%I64d' in the format string
-  
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(251,32): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'SOCKET'
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(251,32):
-      consider using '%lld' in the format string
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(251,32):
-      consider using '%Id' in the format string
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(251,32):
-      consider using '%I64d' in the format string
-  
-C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(258,32): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 1 has type 'SOCKET'
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(258,32):
-      consider using '%lld' in the format string
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(258,32):
-      consider using '%Id' in the format string
-      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\main.cpp(258,32):
-      consider using '%I64d' in the format string
-  
+﻿  MessageBroadcaster.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(16,20): warning C4018: '<': signed/unsigned mismatch
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(38,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(41,44): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(50,20): warning C4018: '<': signed/unsigned mismatch
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(83,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(93,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(104,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(113,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(126,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+  MultiplexingServer.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(162,20): warning C4018: '<': signed/unsigned mismatch
+  main.cpp
+  Generating Code...
   MultiplexingServer.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\x64\Debug\MultiplexingServer.exe
