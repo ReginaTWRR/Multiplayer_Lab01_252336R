@@ -105,9 +105,9 @@ void MultiplexingServer::Run()
 				{
 					// Something to read from socket
 					// Reset the entire message to 0
-					memset(Message, '\0', BUFSIZE);
+					memset(Message, '\0', BUFFSIZE);
 
-					Result = recv(CurrentSocket, Message, BUFSIZE, 0);
+					Result = recv(CurrentSocket, Message, BUFFSIZE, 0);
 
 					if (Result == 0)
 					{

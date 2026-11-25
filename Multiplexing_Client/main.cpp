@@ -7,7 +7,7 @@
 /// Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
-#define BUFSIZE     1024
+#define BUFFSIZE 1024
 #define PORT_NUMBER 7890
 #define IP_ADDRESS  "127.0.0.1"
 
@@ -24,7 +24,7 @@ int main(int argc, char** argv)
     fd_set       ReadFds, TempFds;
     TIMEVAL      Timeout; // struct timeval timeout;
 
-    char         Message[BUFSIZE];
+    char         Message[BUFFSIZE];
     int          MessageLen;
     int          Return;
 
@@ -66,7 +66,7 @@ int main(int argc, char** argv)
 
 
     printf("enter messages : ");
-    memset(Message, '\0', BUFSIZE);
+    memset(Message, '\0', BUFFSIZE);
     MessageLen = 0;
     while (1)
     {
@@ -90,7 +90,7 @@ int main(int argc, char** argv)
                 printf("Bytes Sent: %ld\n", Return);
 
                 MessageLen = 0;
-                memset(Message, '\0', BUFSIZE);
+                memset(Message, '\0', BUFFSIZE);
             }
             else
             {
@@ -116,19 +116,19 @@ int main(int argc, char** argv)
             }
             else if (0 < Return)
             {
-                memset(Message, '\0', BUFSIZE);
+                memset(Message, '\0', BUFFSIZE);
                 printf("Select Processed... Something to read\n");
-                Return = recv(ConnectSocket, Message, BUFSIZE, 0);
+                Return = recv(ConnectSocket, Message, BUFFSIZE, 0);
                 if (0 > Return)
                 { // recv() function returned error.
                     closesocket(ConnectSocket);
-                    printf("Exceptional error :Socket Handle [%d]\n", ConnectSocket);
+                    printf("Exceptional error :Socket Handle [%llu]\n", ConnectSocket);
                     return 1;
                 }
                 else if (0 == Return)
                 { // Connection closed message has arrived.
                     closesocket(ConnectSocket);
-                    printf("Connection closed :Socket Handle [%d]\n", ConnectSocket);
+                    printf("Connection closed :Socket Handle [%llu]\n", ConnectSocket);
                     return 0;
                 }
                 else

@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "Multiplexing_Client\\MultiplexingClient.vcxproj",
+        "Action": "StartWithoutDebugging"
+      },
+      {
+        "Path": "Multiplexing_Server\\MultiplexingServer.vcxproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

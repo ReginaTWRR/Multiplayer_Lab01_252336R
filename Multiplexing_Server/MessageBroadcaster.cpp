@@ -9,7 +9,7 @@ void MessageBroadcaster::SendInitiationMessages(
 	SendWelcomeMessage(ClientSocket);
 
 	// Send info and notice messages
-	char InfoMessage[BUFSIZE]{}, NoticeMessage[BUFSIZE]{};
+	char InfoMessage[BUFFSIZE]{}, NoticeMessage[BUFFSIZE]{};
 
 	// Loop through the clients
 	// Start from 1 because 0 is the server's socket
@@ -59,15 +59,15 @@ void MessageBroadcaster::WhisperToOne(
 	SOCKET ClientSocket
 )
 {
-	char TargetSessionID[BUFSIZE]{};
+	char TargetSessionID[BUFFSIZE]{};
 
 	int MsgIdx, FDIdx{};
 
-	char WhisperMessage[BUFSIZE]{}, SuccessMessage[BUFSIZE]{};
+	char WhisperMessage[BUFFSIZE]{}, SuccessMessage[BUFFSIZE]{};
 	char FailMessage[] = "<Failed to send the message>";
 
 	// Find out where the message starts and extract the TargetSessionID
-	for (MsgIdx = 1; MsgIdx < RawMessageLength && MsgIdx < BUFSIZE; ++MsgIdx)
+	for (MsgIdx = 1; MsgIdx < RawMessageLength && MsgIdx < BUFFSIZE; ++MsgIdx)
 	{
 		if (RawMessage[MsgIdx] == ' ') break;
 

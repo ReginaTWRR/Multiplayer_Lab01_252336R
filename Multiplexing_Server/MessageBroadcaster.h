@@ -4,7 +4,7 @@
 #include <WinSock2.h>
 #include <stdio.h>
 
-#define BUFSIZE     1024
+#define BUFFSIZE 1024
 
 #include "Singleton.h"
 

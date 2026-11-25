@@ -1,0 +1,3 @@
+﻿  MultiplexingServer.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(162,20): warning C4018: '<': signed/unsigned mismatch
+  MultiplexingServer.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\x64\Debug\MultiplexingServer.exe

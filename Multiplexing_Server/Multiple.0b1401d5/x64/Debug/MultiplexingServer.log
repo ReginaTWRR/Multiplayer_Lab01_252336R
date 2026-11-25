@@ -1,4 +1,11 @@
-﻿  MessageBroadcaster.cpp
+﻿  main.cpp
+  MessageBroadcaster.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.h(44,29): error C2065: 'BUFSIZE': undeclared identifier
+  (compiling source file 'main.cpp')
+  
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.h(44,29): error C2065: 'BUFSIZE': undeclared identifier
+  (compiling source file 'MessageBroadcaster.cpp')
+  
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(16,20): warning C4018: '<': signed/unsigned mismatch
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(38,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(41,44): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
@@ -9,7 +16,38 @@ C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\Messa
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(113,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(126,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
   MultiplexingServer.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.h(44,29): error C2065: 'BUFSIZE': undeclared identifier
+  (compiling source file 'MultiplexingServer.cpp')
+  
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(108,28): error C2065: 'BUFSIZE': undeclared identifier
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(110,44): error C2065: 'BUFSIZE': undeclared identifier
+  PacketManager.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(115,7): error C2664: 'int sprintf_s(char *const ,const size_t,const char *const ,...)': cannot convert argument 2 from 'const char [41]' to 'const size_t'
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(117,8):
+      There is no context in which this conversion is possible
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h(1815,41):
+      see declaration of 'sprintf_s'
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h(1835,5):
+      could be 'int sprintf_s(char (&)[_Size],const char *,...) throw()'
+          C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(115,7):
+          'int sprintf_s(char (&)[_Size],const char *,...) throw()': could not deduce template argument for 'char (&)[_Size]' from 'char [0]'
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(115,7):
+      while trying to match the argument list '(char [0], const char [41], SOCKET)'
+  
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(126,7): error C2664: 'int sprintf_s(char *const ,const size_t,const char *const ,...)': cannot convert argument 2 from 'const char [40]' to 'const size_t'
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(128,8):
+      There is no context in which this conversion is possible
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h(1815,41):
+      see declaration of 'sprintf_s'
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h(1835,5):
+      could be 'int sprintf_s(char (&)[_Size],const char *,...) throw()'
+          C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(126,7):
+          'int sprintf_s(char (&)[_Size],const char *,...) throw()': could not deduce template argument for 'char (&)[_Size]' from 'char [0]'
+      C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(126,7):
+      while trying to match the argument list '(char [0], const char [40], SOCKET)'
+  
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(162,20): warning C4018: '<': signed/unsigned mismatch
-  main.cpp
+\PacketManager.cpp(1,1): error C1083: Cannot open source file: 'PacketManager.cpp': No such file or directory
+  (compiling source file '/PacketManager.cpp')
+  
   Generating Code...
-  MultiplexingServer.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\x64\Debug\MultiplexingServer.exe

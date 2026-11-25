@@ -7,6 +7,7 @@
 /// Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
+#define BUFFSIZE 1024
 #define PORT_NUMBER 7890
 
 #include "Singleton.h"
@@ -41,7 +42,7 @@ private:
     fd_set          ReadFds{}, TempFds{};
     TIMEVAL         Timeout{};  // struct timeval timeout
 
-    char            Message[BUFSIZE]{};
+    char            Message[BUFFSIZE]{};
     int             Result{};   // Return value for function result
 
     MessageBroadcaster* msgBroadcaster{};
