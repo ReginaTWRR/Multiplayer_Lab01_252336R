@@ -3,11 +3,11 @@
     "Name": "New Profile",
     "Projects": [
       {
-        "Path": "Multiplexing_Client\\MultiplexingClient.vcxproj",
+        "Path": "MultithreadedSocketServer\\MultithreadedSocketServer.vcxproj",
         "Action": "StartWithoutDebugging"
       },
       {
-        "Path": "Multiplexing_Server\\MultiplexingServer.vcxproj",
+        "Path": "MultithreadedSocketClient\\MultithreadedSocketClient.vcxproj",
         "Action": "Start"
       }
     ]

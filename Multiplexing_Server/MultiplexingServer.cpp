@@ -61,6 +61,7 @@ void MultiplexingServer::Run()
 		Timeout.tv_sec = 5;
 		Timeout.tv_usec = 0;
 
+		// Filter client sockets to see which ones are ready to read and write
 		Result = select(0, &TempFds, 0, 0, &Timeout);
 
 		if (Result == SOCKET_ERROR)

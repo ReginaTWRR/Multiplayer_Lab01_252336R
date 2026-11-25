@@ -1,0 +1,17 @@
+﻿  MessageSender.cpp
+  main.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\MessageSender.cpp(24,15): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\MessageSender.cpp(50,19): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(136,13): warning C4312: 'type cast': conversion from 'int' to 'LPVOID' of greater size
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(179,12): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 2 has type 'HANDLE'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(179,12): warning C4313: 'printf': '%d' in format string conflicts with argument 2 of type 'HANDLE'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(195,20): warning C4311: 'type cast': pointer truncation from 'void *' to 'int'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(195,20): warning C4302: 'type cast': truncation from 'void *' to 'int'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(199,9): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 2 has type 'HANDLE'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(199,9): warning C4313: 'printf': '%d' in format string conflicts with argument 2 of type 'HANDLE'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(225,17): warning C4477: 'printf' : format string '%d' requires an argument of type 'int', but variadic argument 2 has type 'HANDLE'
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\MultithreadedSocketServer\main.cpp(225,17): warning C4313: 'printf': '%d' in format string conflicts with argument 2 of type 'HANDLE'
+  Generating Code...
+  LINK : C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\x64\Debug\MultithreadedSocketServer.exe not found or not built by the last incremental link; performing full link
+MessageSender.obj : error LNK2005: "struct SessionInfo * g_SessionList" (?g_SessionList@@3PAUSessionInfo@@A) already defined in main.obj
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\x64\Debug\MultithreadedSocketServer.exe : fatal error LNK1169: one or more multiply defined symbols found
