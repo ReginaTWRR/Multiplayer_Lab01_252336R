@@ -24,14 +24,14 @@ public:
 
 	bool Init();
 	void Run();
-	void Exit();
+	void Exit() const;
 
 private:
 	int AddNewSession(SOCKET NewSocket);
-	void CloseSession(int SessionIndex);
+	void CloseSession(int SessionID);
 
 	static DWORD WINAPI RecvThread(void* arg);
-	void DoRecv(int SessionIndex);
+	void DoRecv(int SessionID);
 
 	void ReportBytesBufferReceived(int MessageSize, char MessageBuffer[]);
 
@@ -52,6 +52,6 @@ private:
 // as one parameter.
 struct ThreadContext
 {
-	Server* Srv;
-	int SessionIndex;
+	Server* Srv{ nullptr };
+	int SessionID{};
 };

@@ -1,5 +1,9 @@
 #include "MessageSender.h"
 
+#include <iostream>
+using std::cout;
+using std::endl;
+
 int MessageSender::SendInitiationMessages(
     SessionInfo SessionList[], SOCKET ClientSocket
 )
@@ -18,11 +22,99 @@ int MessageSender::SendInitiationMessages(
 }
 
 bool MessageSender::SendWhisper(
-    const char* MessageBuffer, size_t MessageBufferLength, SOCKET SenderSocket
+    SessionInfo SessionList[],
+    const char* MessageBuffer, size_t MessageBufferLength,
+    int SenderSessionID
 )
 {
-    // TODO: Implement whispering
-    return false;
+    if (SenderSessionID < 0 || SenderSessionID >= MAX_SESSION_LIMIT) return false;
+
+    bool IsSuccess{ false };
+    int Result{};
+
+    // Convert the const char* MessageBuffer to a fixed-size char array
+    char MsgBuffer[BUFSIZ]{};
+
+    strncpy_s(MsgBuffer, MessageBuffer, MessageBufferLength);
+    MsgBuffer[sizeof(MsgBuffer) - 1] = '\0';    // Null-terminate the array
+
+    // Get past the command trigger, i.e. /w or /whisper
+    int ParseIndex{ 0 };
+    ParseIndex = ParseMessage(MsgBuffer, MessageBufferLength, 0, ' ') + 1;
+
+    // Get the target socket from the MessageBuffer
+    unsigned int TargetSocketInt{};
+    char TargetSocketArray[BUFSIZ]{};
+
+    for (int i = ParseIndex; i < MessageBufferLength; ++i)
+    {
+        if (MsgBuffer[i] == ' ')
+        {
+            ParseIndex = i + 1;
+            break;
+        }
+
+        TargetSocketArray[i - ParseIndex] = MsgBuffer[i];
+    }
+
+    TargetSocketInt = atoi(TargetSocketArray);
+
+    // Get the target and sender sockets
+    SOCKET TargetSocket = (SOCKET)TargetSocketInt;
+    SOCKET SenderSocket = SessionList[SenderSessionID].Socket;
+
+    if (TargetSocket != INVALID_SOCKET)
+    {
+        // Get the whispered message
+        const char* WhisperedMessage = &MsgBuffer[ParseIndex];
+
+        // Send the whisper message to the sender socket
+        char WhisperMessage[BUFSIZ]{};
+
+        sprintf_s(
+            WhisperMessage,
+            "<Sender %llu sent: %s>",
+            SenderSocket, WhisperedMessage
+        );
+
+        Result = send(TargetSocket, WhisperMessage, strlen(WhisperMessage), 0);
+
+        if (Result != SOCKET_ERROR)
+        {
+            IsSuccess = true;
+        }
+    }
+
+    // Report the result to the sender
+    char ResultMessage[BUFSIZ]{};
+
+    if (IsSuccess)
+    {
+        // Send the success message
+        sprintf_s(
+            ResultMessage,
+            "<Message sent to %llu>",
+            TargetSocket
+        );
+    }
+    else
+    {
+        // Send the failure message
+        sprintf_s(
+            ResultMessage,
+            "<Failed to whisper to %llu>",
+            TargetSocket
+        );
+    }
+
+    Result = send(SenderSocket, ResultMessage, strlen(ResultMessage), 0);
+
+    if (Result == SOCKET_ERROR)
+    {
+        return false;
+    }
+
+    return IsSuccess;
 }
 
 int MessageSender::SendWelcomeMessage(SOCKET ClientSocket)
@@ -113,4 +205,30 @@ int MessageSender::SendAMessage(
     }
 
     return 1;
+}
+
+/// <summary>
+/// A helper function to parse messages.
+/// </summary>
+/// <param name="Buffer">The buffer to parse.</param>
+/// <param name="BufferLength">The length of the buffer array passed.</param>
+/// <param name="Delimiter">The function returns upon encountering this char.</param>
+/// <returns>The index where the delimiter was encountered.
+/// If the delimiter was not encountered, -1 is returned.</returns>
+int MessageSender::ParseMessage(
+    char Buffer[], int BufferLength, int StartIndex, char Delimiter
+)
+{
+    // Check that StartIndex is valid
+    if (StartIndex < 0 || StartIndex > BufferLength - 1) return -1;
+
+    for (int i = StartIndex; i < BufferLength; ++i)
+    {
+        if (Buffer[i] == Delimiter)
+        {
+            return i;
+        }
+    }
+
+    return -1;
 }

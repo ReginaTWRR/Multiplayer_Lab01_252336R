@@ -1,5 +1,11 @@
 #pragma once
 
+#include <WinSock2.h>
+
+#define MAX_SESSION_LIMIT   100
+#define BUFFSIZE            1024
+#define DEFAULT_BUFLEN      8192
+
 struct SessionInfo {
     SOCKET           Socket;                        /// Socket Handle
     char             IPAddress[16];                 /// IP Address, ‘xxx.xxx.xxx.xxx’
@@ -10,5 +16,3 @@ struct SessionInfo {
     CRITICAL_SECTION cs_SessionList;
     // more information, what you need for your server.
 };
-
-extern SessionInfo SessionList[MAX_SESSION_LIMIT];

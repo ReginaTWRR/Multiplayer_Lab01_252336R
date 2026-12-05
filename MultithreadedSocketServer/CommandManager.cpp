@@ -32,7 +32,9 @@ void CommandManager::DefineCommands()
 			[this](CommandContext* Ctx) -> bool
 			{
 				return MsgSender->SendWhisper(
-					Ctx->MessageBuffer, Ctx->MessageBufferLength, Ctx->ClientSocket
+					Ctx->SessionList,
+					Ctx->MessageBuffer, Ctx->MessageBufferLength,
+					Ctx->ClientSessionID
 				);
 			}
 		},

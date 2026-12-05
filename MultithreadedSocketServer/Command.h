@@ -7,20 +7,24 @@
 #include <string>
 #include <functional>
 
+#include "SessionInfo.h"
+
 using std::vector;
 using std::string;
 using std::function;
 
 struct CommandContext
 {
-	SOCKET ClientSocket{ INVALID_SOCKET };
+	SessionInfo* SessionList{ nullptr };
+	int ClientSessionID{};
 	const char* MessageBuffer{};
 	size_t MessageBufferLength{};
 
 	CommandContext(
-		SOCKET ClientSocket, const char* MessageBuffer, size_t MessageBufferLength
+		SessionInfo* SessionList, int ClientSessionID,
+		const char* MessageBuffer, size_t MessageBufferLength
 	)
-		: ClientSocket{ ClientSocket }
+		: SessionList{ SessionList }, ClientSessionID { ClientSessionID }
 		, MessageBuffer{ MessageBuffer }, MessageBufferLength{ MessageBufferLength }
 	{
 	}

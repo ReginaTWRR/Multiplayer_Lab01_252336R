@@ -7,10 +7,6 @@
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
-#define DEFAULT_BUFLEN    8192
-#define BUFFSIZE 1024
-#define MAX_SESSION_LIMIT 100
-
 #include "SessionInfo.h"
 
 class MessageSender final
@@ -21,7 +17,9 @@ public:
 
 	int SendInitiationMessages(SessionInfo SessionList[], SOCKET ClientSocket);
     bool SendWhisper(
-        const char* MessageBuffer, size_t MessageBufferLength, SOCKET SenderSocket
+        SessionInfo SessionList[],
+        const char* MessageBuffer, size_t MessageBufferLength,
+        int SenderSessionID
     );
 
 private:
@@ -31,5 +29,9 @@ private:
     int SendAMessage(
         char Buffer[], const char* Message,
         SOCKET TargetSocket, SOCKET OtherSocket
+    );
+
+    int ParseMessage(
+        char Buffer[], int BufferLength, int StartIndex, char Delimiter
     );
 };
