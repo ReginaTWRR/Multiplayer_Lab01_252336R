@@ -1,9 +1,5 @@
 #include "MessageSender.h"
 
-#include <iostream>
-using std::cout;
-using std::endl;
-
 int MessageSender::SendInitiationMessages(
     SessionInfo SessionList[], SOCKET ClientSocket
 )
@@ -29,92 +25,62 @@ bool MessageSender::SendWhisper(
 {
     if (SenderSessionID < 0 || SenderSessionID >= MAX_SESSION_LIMIT) return false;
 
-    bool IsSuccess{ false };
     int Result{};
 
-    // Convert the const char* MessageBuffer to a fixed-size char array
-    char MsgBuffer[BUFSIZ]{};
-
-    strncpy_s(MsgBuffer, MessageBuffer, MessageBufferLength);
-    MsgBuffer[sizeof(MsgBuffer) - 1] = '\0';    // Null-terminate the array
-
-    // Get past the command trigger, i.e. /w or /whisper
-    int ParseIndex{ 0 };
-    ParseIndex = ParseMessage(MsgBuffer, MessageBufferLength, 0, ' ') + 1;
-
-    // Get the target socket from the MessageBuffer
-    unsigned int TargetSocketInt{};
-    char TargetSocketArray[BUFSIZ]{};
-
-    for (int i = ParseIndex; i < MessageBufferLength; ++i)
-    {
-        if (MsgBuffer[i] == ' ')
-        {
-            ParseIndex = i + 1;
-            break;
-        }
-
-        TargetSocketArray[i - ParseIndex] = MsgBuffer[i];
-    }
-
-    TargetSocketInt = atoi(TargetSocketArray);
-
-    // Get the target and sender sockets
-    SOCKET TargetSocket = (SOCKET)TargetSocketInt;
+    WhisperParts Parts{};
     SOCKET SenderSocket = SessionList[SenderSessionID].Socket;
 
-    if (TargetSocket != INVALID_SOCKET)
+    // Parse the command
+    if (!ParseWhisperCommand(string(MessageBuffer, MessageBufferLength), Parts))
     {
-        // Get the whispered message
-        const char* WhisperedMessage = &MsgBuffer[ParseIndex];
-
-        // Send the whisper message to the sender socket
-        char WhisperMessage[BUFSIZ]{};
-
-        sprintf_s(
-            WhisperMessage,
-            "<Sender %llu sent: %s>",
-            SenderSocket, WhisperedMessage
-        );
-
-        Result = send(TargetSocket, WhisperMessage, strlen(WhisperMessage), 0);
-
-        if (Result != SOCKET_ERROR)
-        {
-            IsSuccess = true;
-        }
+        SendAMessage(SenderSocket, "<Failed to whisper>");
+        return false;
     }
 
+    SOCKET TargetSocket = Parts.TargetSocket;
+    const string* WhisperedMessage = &Parts.Message;
+
+    string WhisperMessage = "<Sender " + to_string(SenderSocket) +
+                            " sent: " + *WhisperedMessage;
+
+    // Check whether we have sent the whisper message successfully
+    bool IsSuccess = (
+        IsSocketConnected(SessionList, TargetSocket) &&
+        SendAMessage(TargetSocket, WhisperMessage)
+    );
+
     // Report the result to the sender
-    char ResultMessage[BUFSIZ]{};
+    string ResultMessage{};
 
     if (IsSuccess)
     {
         // Send the success message
-        sprintf_s(
-            ResultMessage,
-            "<Message sent to %llu>",
-            TargetSocket
-        );
+        ResultMessage = "<Message sent to " + to_string(TargetSocket) + ">";
     }
     else
     {
         // Send the failure message
-        sprintf_s(
-            ResultMessage,
-            "<Failed to whisper to %llu>",
-            TargetSocket
-        );
+        ResultMessage = "<Failed to whisper to " + to_string(TargetSocket) + ">";
     }
 
-    Result = send(SenderSocket, ResultMessage, strlen(ResultMessage), 0);
-
-    if (Result == SOCKET_ERROR)
-    {
-        return false;
-    }
+    SendAMessage(SenderSocket, ResultMessage);
 
     return IsSuccess;
+}
+
+bool MessageSender::IsSocketConnected(
+    const SessionInfo SessionList[], SOCKET Socket
+)
+{
+    if (Socket == INVALID_SOCKET) return false;
+
+    for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
+    {
+        // There is currently a session using this socket
+        if (SessionList[i].Socket == Socket) return true;
+    }
+
+    return false;
 }
 
 int MessageSender::SendWelcomeMessage(SOCKET ClientSocket)
@@ -192,43 +158,66 @@ int MessageSender::SendInfoNoticeMessages(
     return Result;
 }
 
+/// <summary>
+/// A helper function to parse through the message buffer for the elements needed
+/// to send a successful whisper.
+/// </summary>
+/// <param name="Buffer">(in)</param>
+/// <param name="Parts">(out)</param>
+/// <returns>A boolean indicating whether the buffer was successfully parsed.</returns>
+bool MessageSender::ParseWhisperCommand(const string& Buffer, WhisperParts& Parts)
+{
+    // Get past the command trigger, i.e. /w or /whisper
+    int BufferLength = Buffer.size();
+    int ParseIndex{ 0 };
+
+    for (int i = 0; i < BufferLength; ++i)
+    {
+        if (Buffer[i] == ' ')
+        {
+            ParseIndex = i + 1;
+            break;
+        }
+    }
+
+    // Get the target socket from the Buffer
+    unsigned int TargetSocketInt{};
+    char TargetSocketArray[BUFSIZ]{};
+
+    for (int i = ParseIndex; i < BufferLength; ++i)
+    {
+        char CurrChar = Buffer[i];
+
+        if (CurrChar == ' ')
+        {
+            ParseIndex = i + 1;
+            break;
+        }
+
+        TargetSocketArray[i - ParseIndex] = CurrChar;
+    }
+
+    TargetSocketInt = atoi(TargetSocketArray);
+    SOCKET TargetSocket = static_cast<SOCKET>(TargetSocketInt);
+
+    if (TargetSocket == INVALID_SOCKET) return false;
+
+    Parts.TargetSocket = TargetSocket;
+    Parts.Message = &Buffer[ParseIndex];
+
+    return true;
+}
+
 int MessageSender::SendAMessage(
     char Buffer[], const char* Message,
     SOCKET TargetSocket, SOCKET OtherSocket
 )
 {
     sprintf_s(Buffer, BUFFSIZE, Message, OtherSocket);
-
-    if (send(TargetSocket, Buffer, strlen(Buffer), 0) == SOCKET_ERROR)
-    {
-        return SOCKET_ERROR;
-    }
-
-    return 1;
+    return send(TargetSocket, Buffer, strlen(Buffer), 0);
 }
 
-/// <summary>
-/// A helper function to parse messages.
-/// </summary>
-/// <param name="Buffer">The buffer to parse.</param>
-/// <param name="BufferLength">The length of the buffer array passed.</param>
-/// <param name="Delimiter">The function returns upon encountering this char.</param>
-/// <returns>The index where the delimiter was encountered.
-/// If the delimiter was not encountered, -1 is returned.</returns>
-int MessageSender::ParseMessage(
-    char Buffer[], int BufferLength, int StartIndex, char Delimiter
-)
+int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
 {
-    // Check that StartIndex is valid
-    if (StartIndex < 0 || StartIndex > BufferLength - 1) return -1;
-
-    for (int i = StartIndex; i < BufferLength; ++i)
-    {
-        if (Buffer[i] == Delimiter)
-        {
-            return i;
-        }
-    }
-
-    return -1;
+    return send(TargetSocket, Message.c_str(), static_cast<int>(Message.size()), 0);
 }
