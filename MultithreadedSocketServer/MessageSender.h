@@ -13,6 +13,25 @@
 using std::string;
 using std::to_string;
 
+struct MessageContext
+{
+    const SessionInfo* SessionList{ nullptr };
+    const char* MessageBuffer{ nullptr };
+    size_t MessageBufferLength{};
+    int SenderSessionID;
+
+    MessageContext(
+        const SessionInfo* SessionList,
+        const char* MessageBuffer, size_t MessageBufferLength,
+        int SenderSessionID
+    )
+        : SessionList{ SessionList }
+        , MessageBuffer{ MessageBuffer }, MessageBufferLength{ MessageBufferLength }
+        , SenderSessionID{ SenderSessionID }
+    {
+    }
+};
+
 struct WhisperParts
 {
     SOCKET TargetSocket{ INVALID_SOCKET };
@@ -26,11 +45,9 @@ public:
 	~MessageSender() = default;
 
 	int SendInitiationMessages(SessionInfo SessionList[], SOCKET ClientSocket);
-    bool SendWhisper(
-        SessionInfo SessionList[],
-        const char* MessageBuffer, size_t MessageBufferLength,
-        int SenderSessionID
-    );
+
+    bool SendBroadcast(MessageContext* Ctx);
+    bool SendWhisper(MessageContext* Ctx);
 
     bool IsSocketConnected(const SessionInfo SessionList[], SOCKET Socket);
 
@@ -40,9 +57,5 @@ private:
 
     bool ParseWhisperCommand(const string& Buffer, WhisperParts& Parts);
 
-    int SendAMessage(
-        char Buffer[], const char* Message,
-        SOCKET TargetSocket, SOCKET OtherSocket
-    );
     int SendAMessage(SOCKET TargetSocket, const string& Message);
 };

@@ -17,23 +17,76 @@ int MessageSender::SendInitiationMessages(
     return 1;
 }
 
-bool MessageSender::SendWhisper(
-    SessionInfo SessionList[],
-    const char* MessageBuffer, size_t MessageBufferLength,
-    int SenderSessionID
-)
+bool MessageSender::SendBroadcast(MessageContext* Ctx)
 {
-    if (SenderSessionID < 0 || SenderSessionID >= MAX_SESSION_LIMIT) return false;
+    MessageContext LocalCtx{
+        Ctx->SessionList,
+        Ctx->MessageBuffer, Ctx->MessageBufferLength,
+        Ctx->SenderSessionID
+    };
+
+    delete Ctx;
+    Ctx = nullptr;
+
+    bool IsSuccess{ true };
+
+    SOCKET SenderSocket = LocalCtx.SessionList[LocalCtx.SenderSessionID].Socket;
+    string BroadcastedMessage = string(
+        LocalCtx.MessageBuffer, LocalCtx.MessageBufferLength
+    );
+
+    string BroadcastMessage = "<CHAT: [" + to_string(SenderSocket) +
+                                "] " + BroadcastedMessage + ">\n";
+
+    int Result{};
+
+    // Loop through all connected clients and send them the broadcast message
+    for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
+    {
+        SOCKET CurrentSocket = LocalCtx.SessionList[i].Socket;
+        if (CurrentSocket == INVALID_SOCKET) continue;
+
+        Result = SendAMessage(CurrentSocket, BroadcastMessage);
+        if (Result == SOCKET_ERROR) IsSuccess = false;
+    }
+
+    if (!IsSuccess)
+    {
+        // Send the failure message
+        string ResultMessage = "<Failed to send broadcast>\n";
+        SendAMessage(SenderSocket, ResultMessage);
+    }
+
+    return IsSuccess;
+}
+
+bool MessageSender::SendWhisper(MessageContext* Ctx)
+{
+    MessageContext LocalCtx{
+        Ctx->SessionList,
+        Ctx->MessageBuffer, Ctx->MessageBufferLength,
+        Ctx->SenderSessionID
+    };
+
+    delete Ctx;
+    Ctx = nullptr;
+
+    if (
+        LocalCtx.SenderSessionID < 0 ||
+        LocalCtx.SenderSessionID >= MAX_SESSION_LIMIT
+    ) return false;
 
     int Result{};
 
     WhisperParts Parts{};
-    SOCKET SenderSocket = SessionList[SenderSessionID].Socket;
+    SOCKET SenderSocket = LocalCtx.SessionList[LocalCtx.SenderSessionID].Socket;
 
     // Parse the command
-    if (!ParseWhisperCommand(string(MessageBuffer, MessageBufferLength), Parts))
+    if (!ParseWhisperCommand(
+        string(LocalCtx.MessageBuffer, LocalCtx.MessageBufferLength), Parts
+    ))
     {
-        SendAMessage(SenderSocket, "<Failed to whisper>");
+        SendAMessage(SenderSocket, "<Failed to whisper>\n");
         return false;
     }
 
@@ -41,11 +94,11 @@ bool MessageSender::SendWhisper(
     const string* WhisperedMessage = &Parts.Message;
 
     string WhisperMessage = "<Sender " + to_string(SenderSocket) +
-                            " sent: " + *WhisperedMessage;
+                            " sent: " + *WhisperedMessage + "\n";
 
     // Check whether we have sent the whisper message successfully
     bool IsSuccess = (
-        IsSocketConnected(SessionList, TargetSocket) &&
+        IsSocketConnected(LocalCtx.SessionList, TargetSocket) &&
         SendAMessage(TargetSocket, WhisperMessage)
     );
 
@@ -55,12 +108,12 @@ bool MessageSender::SendWhisper(
     if (IsSuccess)
     {
         // Send the success message
-        ResultMessage = "<Message sent to " + to_string(TargetSocket) + ">";
+        ResultMessage = "<Message sent to " + to_string(TargetSocket) + ">\n";
     }
     else
     {
         // Send the failure message
-        ResultMessage = "<Failed to whisper to " + to_string(TargetSocket) + ">";
+        ResultMessage = "<Failed to whisper to " + to_string(TargetSocket) + ">\n";
     }
 
     SendAMessage(SenderSocket, ResultMessage);
@@ -103,24 +156,24 @@ int MessageSender::SendInfoNoticeMessages(
 {
     int Result = 1;
 
-    char InfoMessage[BUFFSIZE]{};
-    char NoticeMessage[BUFFSIZE]{};
+    string InfoMessage{};
+    string NoticeMessage{};
 
     bool WasInfoMessageSent = false;
 
     for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
     {
-        SOCKET* CurrentSocket = &SessionList[i].Socket;
+        SOCKET CurrentSocket = SessionList[i].Socket;
 
-        if (*CurrentSocket == INVALID_SOCKET) continue;
+        if (CurrentSocket == INVALID_SOCKET) continue;
         // If this is the client's socket, don't need to report. Just continue
-        if (*CurrentSocket == ClientSocket) continue;
+        if (CurrentSocket == ClientSocket) continue;
 
         // Send a message to the new client listing other clients already in the server
-        Result = SendAMessage(
-            InfoMessage, "<Already connected client with Session ID [%llu]>\n",
-            ClientSocket, *CurrentSocket
-        );
+        InfoMessage = "<Already connected client with Session ID [" +
+                        to_string(CurrentSocket) + "]>\n";
+
+        Result = SendAMessage(ClientSocket, InfoMessage);
 
         if (Result == SOCKET_ERROR)
         {
@@ -130,10 +183,10 @@ int MessageSender::SendInfoNoticeMessages(
         WasInfoMessageSent = true;
 
         // Send a message to all other clients to inform them of the new client
-        Result = SendAMessage(
-            NoticeMessage, "<New client has connected. Session ID is [%llu]>\n",
-            *CurrentSocket, ClientSocket
-        );
+        NoticeMessage = "<New client has connected. Session ID is [" +
+            to_string(ClientSocket) + "]>\n";
+
+        Result = SendAMessage(CurrentSocket, NoticeMessage);
 
         if (Result == SOCKET_ERROR)
         {
@@ -144,12 +197,10 @@ int MessageSender::SendInfoNoticeMessages(
     // If the new client joined an empty server, send a message to acknowledge that
     if (!WasInfoMessageSent)
     {
-        sprintf_s(
-            InfoMessage,
-            "<No other connected clients. Invite a friend to join the server!>\n"
-        );
+        InfoMessage = "<No other connected clients. "
+                        "Invite a friend a to join the server!>\n";
 
-        if (send(ClientSocket, InfoMessage, strlen(InfoMessage), 0) == SOCKET_ERROR)
+        if (SendAMessage(ClientSocket, InfoMessage) == SOCKET_ERROR)
         {
             return SOCKET_ERROR;
         }
@@ -206,15 +257,6 @@ bool MessageSender::ParseWhisperCommand(const string& Buffer, WhisperParts& Part
     Parts.Message = &Buffer[ParseIndex];
 
     return true;
-}
-
-int MessageSender::SendAMessage(
-    char Buffer[], const char* Message,
-    SOCKET TargetSocket, SOCKET OtherSocket
-)
-{
-    sprintf_s(Buffer, BUFFSIZE, Message, OtherSocket);
-    return send(TargetSocket, Buffer, strlen(Buffer), 0);
 }
 
 int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)

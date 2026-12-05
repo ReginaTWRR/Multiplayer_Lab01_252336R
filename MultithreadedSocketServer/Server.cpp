@@ -305,22 +305,25 @@ void Server::DoRecv(int SessionID)
 		}
 
 		// Check if we received a command from the client
-		CommandContext* Ctx = new CommandContext{
+		CommandContext* CmdCtx = new CommandContext{
 			SessionList, SessionID, RecvBuffer, strlen(RecvBuffer)
 		};
-		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
+		Command* Cmd = CmdManager->CheckReceivedCommand(CmdCtx);
 
 		if (Cmd != nullptr)
 		{
-			Cmd->Execute(Ctx);
+			Cmd->Execute(CmdCtx);
 
-			delete Ctx;
-			Ctx = nullptr;
+			delete CmdCtx;
+			CmdCtx = nullptr;
 		}
 		else
 		{
-			// Echo same message to client
-			if (send(SessionSocket, RecvBuffer, RecvResult, 0) == SOCKET_ERROR)
+			// This is just a normal message. Broadcast it to the entire server
+			MessageContext* MsgCtx = new MessageContext{
+				SessionList, RecvBuffer, strlen(RecvBuffer), SessionID
+			};
+			if (!MsgSender->SendBroadcast(MsgCtx))
 			{
 				printf("Send failed: %d\n", WSAGetLastError());
 				break;

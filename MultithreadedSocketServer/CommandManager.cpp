@@ -29,13 +29,15 @@ void CommandManager::DefineCommands()
 			"Whisper",
 			"Send a direct message to someone else.",
 			{"/whisper", "/w"},
-			[this](CommandContext* Ctx) -> bool
+			[this](CommandContext* CmdCtx) -> bool
 			{
-				return MsgSender->SendWhisper(
-					Ctx->SessionList,
-					Ctx->MessageBuffer, Ctx->MessageBufferLength,
-					Ctx->ClientSessionID
-				);
+				MessageContext* MsgCtx = new MessageContext{
+					CmdCtx->SessionList,
+					CmdCtx->MessageBuffer, CmdCtx->MessageBufferLength,
+					CmdCtx->ClientSessionID
+				};
+				
+				return MsgSender->SendWhisper(MsgCtx);
 			}
 		},
 		// Quit
