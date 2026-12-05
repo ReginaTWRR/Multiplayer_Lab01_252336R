@@ -18,13 +18,15 @@ public:
 	MessageSender() = default;
 	~MessageSender() = default;
 
-	void SendInitiationMessages(
-        SessionInfo g_SessionList[], SOCKET ClientSocket
-    );
+	int SendInitiationMessages(SessionInfo SessionList[], SOCKET ClientSocket);
 
 private:
-    void SendWelcomeMessage(SOCKET ClientSocket);
-    void SendInfoMessage(
-        SessionInfo g_SessionList[], SOCKET ClientSocket
+    int SendWelcomeMessage(SOCKET ClientSocket);
+    int SendInfoNoticeMessages(SessionInfo SessionList[], SOCKET ClientSocket);
+
+    // Helper functions
+    int SendAMessage(
+        char Buffer[], const char* Message,
+        SOCKET TargetSocket, SOCKET OtherSocket
     );
 };

@@ -136,7 +136,14 @@ void Server::Run()
 		);
 
 		// Send the initiation message to the client
-		msgSender->SendInitiationMessages(SessionList, ClientSocket);
+		int Result = msgSender->SendInitiationMessages(SessionList, ClientSocket);
+
+		if (Result == SOCKET_ERROR)
+		{
+			printf("Send failed: %d\n", WSAGetLastError());
+			CloseSession(SessionIndex);
+			return;
+		}
 
 		// Create thread for new connected session
 		ThreadContext* Ctx = new ThreadContext{
@@ -154,7 +161,6 @@ void Server::Run()
 		if (*hThread == NULL)
 		{
 			printf("Create thread failed with error: %d", WSAGetLastError());
-
 			CloseSession(SessionIndex);
 			delete Ctx;
 		}

@@ -108,7 +108,7 @@ int main(void)
         0,          /// Passing Argument
         0,
         &dwThreadID);
-    printf("RecvThread created. Handle[%d], ThreadID[%d]\n", hThread, dwThreadID);
+    printf("RecvThread created. Handle[%p], ThreadID[%lu]\n", hThread, dwThreadID);
 
     /// Receive until the peer closes the connection
     while (1)
@@ -120,11 +120,11 @@ int main(void)
             MessageBuffer[i] = getchar();
             if (MessageBuffer[i] == '\n')
             {
-                MessageBuffer[i++] = '\0';
+                MessageBuffer[i] = '\0';
                 break;
             }
         }
-        BufferLen = i;
+        BufferLen = i + 1;
 
         /// 4. Send & receive the data on a connected socket
         if (SOCKET_ERROR == (Result = send(g_ConnectSocket,
