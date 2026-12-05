@@ -11,7 +11,8 @@ using namespace std;
 int main(void)
 {
     MessageSender* MsgSender = new MessageSender();
-    Server* Srv = new Server(MsgSender);
+    CommandManager* CmdManager = new CommandManager(MsgSender);
+    Server* Srv = new Server(MsgSender, CmdManager);
 
     if (Srv->Init())
     {
@@ -21,6 +22,7 @@ int main(void)
     Srv->Exit();
 
     delete Srv;
+    delete CmdManager;
     delete MsgSender;
 
     return 0;

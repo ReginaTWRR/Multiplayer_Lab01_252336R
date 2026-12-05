@@ -1,7 +1,7 @@
 #include "Server.h"
 
-Server::Server(MessageSender* msgSender)
-	: msgSender{ msgSender }
+Server::Server(MessageSender* MsgSender, CommandManager* CmdManager)
+	: MsgSender{ MsgSender }, CmdManager{ CmdManager }
 {
 }
 
@@ -82,6 +82,9 @@ bool Server::Init()
 
 	printf("Listening on socket...\n");
 
+	// Initialise the command manager
+	CmdManager->Init();
+
 	return true;
 }
 
@@ -104,7 +107,7 @@ void Server::Run()
 
 		if (ClientSocket == INVALID_SOCKET)
 		{
-			printf("Accept failed with error: %d", WSAGetLastError());
+			printf("Accept failed with error: %d\n", WSAGetLastError());
 
 			closesocket(ListenSocket);
 			WSACleanup();
@@ -117,7 +120,7 @@ void Server::Run()
 
 		if (SessionIndex == -1)
 		{
-			printf("Session list is full.");
+			printf("Session list is full.\n");
 			closesocket(ClientSocket);
 			continue;
 		}
@@ -136,7 +139,7 @@ void Server::Run()
 		);
 
 		// Send the initiation message to the client
-		int Result = msgSender->SendInitiationMessages(SessionList, ClientSocket);
+		int Result = MsgSender->SendInitiationMessages(SessionList, ClientSocket);
 
 		if (Result == SOCKET_ERROR)
 		{
@@ -301,12 +304,27 @@ void Server::DoRecv(int SessionIndex)
 			break;
 		}
 
-		// Echo same message to client
-		if (send(*SessionSocket, RecvBuffer, RecvResult, 0) == SOCKET_ERROR)
+		// Check if we received a command from the client
+		CommandContext* Ctx = new CommandContext{
+			*SessionSocket, RecvBuffer, strlen(RecvBuffer)
+		};
+		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
+
+		if (Cmd != nullptr)
 		{
-			printf("Send failed: %d\n", WSAGetLastError());
-			break;
+			Cmd->Execute(Ctx);
 		}
+		else
+		{
+			// Echo same message to client
+			if (send(*SessionSocket, RecvBuffer, RecvResult, 0) == SOCKET_ERROR)
+			{
+				printf("Send failed: %d\n", WSAGetLastError());
+				break;
+			}
+		}
+
+		delete Ctx;
 	}
 
 	// Close the session

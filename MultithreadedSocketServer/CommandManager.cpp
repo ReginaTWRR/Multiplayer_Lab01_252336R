@@ -1,0 +1,80 @@
+#include "CommandManager.h"
+
+CommandManager::CommandManager(MessageSender* MsgSender)
+	: MsgSender{ MsgSender }
+{
+}
+
+void CommandManager::Init()
+{
+	DefineCommands();
+}
+
+void CommandManager::DefineCommands()
+{
+	Commands = {
+		// Help
+		Command{
+			"Help",
+			"See a list of all commands available.",
+			{"/help", "/h"},
+			[this](CommandContext* Ctx) -> bool
+			{
+				PrintAllCommands();
+				return true;
+			}
+		},
+		// Whisper
+		Command{
+			"Whisper",
+			"Send a direct message to someone else.",
+			{"/whisper", "/w"},
+			[this](CommandContext* Ctx) -> bool
+			{
+				return MsgSender->SendWhisper(
+					Ctx->MessageBuffer, Ctx->MessageBufferLength, Ctx->ClientSocket
+				);
+			}
+		},
+		// Quit
+		Command{
+			"Quit",
+			"Exit the server and quit the client.",
+			{"/quit", "/exit", "/close", "/q"},
+			[this](CommandContext* Ctx) -> bool
+			{
+				// TODO: Implement graceful quitting
+				return true;
+			}
+		}
+	};
+}
+
+void CommandManager::PrintAllCommands()
+{
+	string Print = "\n";
+
+	for (const Command& Cmd : Commands)
+	{
+		Print += Cmd.GetPrint() + "\n";
+	}
+
+	// TODO: Send the print back to the client
+}
+
+/// <summary>
+/// Checks if the client has sent a command.
+/// </summary>
+/// <returns>nullptr if no command was triggered, else return the triggered command.</returns>
+Command* CommandManager::CheckReceivedCommand(CommandContext* Ctx)
+{
+	for (Command& Cmd : Commands)
+	{
+		if (Cmd.CheckReceivedTrigger(Ctx))
+		{
+			return &Cmd;
+		}
+	}
+
+	return nullptr;
+}

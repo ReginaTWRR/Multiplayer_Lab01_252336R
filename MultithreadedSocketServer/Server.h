@@ -1,3 +1,4 @@
+// A class to manage the server.
 #pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -10,14 +11,15 @@
 #pragma comment(lib, "Ws2_32.lib")
 
 #include "MessageSender.h"
+#include "CommandManager.h"
 
 #define DEFAULT_PORT      7890
 #define MAX_SESSION_LIMIT 100
 
-class Server
+class Server final
 {
 public:
-	Server(MessageSender* msgSender);
+	Server(MessageSender* MsgSender, CommandManager* CmdManager);
 	~Server() = default;
 
 	bool Init();
@@ -42,7 +44,8 @@ private:
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
 
-	MessageSender* msgSender{ nullptr };
+	MessageSender* MsgSender{ nullptr };
+	CommandManager* CmdManager{ nullptr };
 };
 
 // Need to have this struct to pass information into the RecvThread() function

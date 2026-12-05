@@ -1,3 +1,4 @@
+// A class to manage the client.
 #pragma once
 
 #define _WINSOCK_DEPRECATED_NO_WARNINGS
@@ -15,7 +16,7 @@
 #define DEFAULT_BUFLEN 1024
 #define DEFAULT_PORT   7890
 
-class Client
+class Client final
 {
 public:
 	Client() = default;

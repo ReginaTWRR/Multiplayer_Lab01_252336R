@@ -17,13 +17,22 @@ int MessageSender::SendInitiationMessages(
     return 1;
 }
 
+bool MessageSender::SendWhisper(
+    const char* MessageBuffer, size_t MessageBufferLength, SOCKET SenderSocket
+)
+{
+    // TODO: Implement whispering
+    return false;
+}
+
 int MessageSender::SendWelcomeMessage(SOCKET ClientSocket)
 {
     char WelcomeMessage[BUFFSIZE]{};
 
     sprintf_s(
         WelcomeMessage,
-        "<Welcome to my Multithreaded Server! Your Session ID is [%llu]>\n",
+        "<Welcome to my Multithreaded Server! Your Session ID is [%llu]. "
+        "Type /help for a list of available commands.>\n",
         ClientSocket
     );
 
