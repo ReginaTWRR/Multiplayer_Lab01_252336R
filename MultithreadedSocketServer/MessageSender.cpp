@@ -1,6 +1,6 @@
 #include "MessageSender.h"
 
-void MessageSender::SendInitiation(
+void MessageSender::SendInitiationMessages(
     SessionInfo g_SessionList[], SOCKET ClientSocket
 )
 {
@@ -18,7 +18,7 @@ void MessageSender::SendWelcomeMessage(SOCKET ClientSocket)
         ClientSocket
     );
 
-    send(
+    int Result = send(
         ClientSocket,
         WelcomeMessage,
         strlen(WelcomeMessage),

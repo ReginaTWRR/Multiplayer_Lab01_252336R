@@ -1,9 +1,5 @@
 #pragma once
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-
 #include <WinSock2.h>
 #include <stdio.h>
 
@@ -14,16 +10,7 @@
 #define BUFFSIZE 1024
 #define MAX_SESSION_LIMIT 100
 
-struct SessionInfo {
-    SOCKET           Socket;               /// Socket Handle
-    char             IPAddress[16];        /// IP Address, ‘xxx.xxx.xxx.xxx’
-    char             MessageBuffer[DEFAULT_BUFLEN];  /// Message buffer
-    int              MessageSize;          /// Message size in the buffer
-    HANDLE           hThread;
-    DWORD            dwThreadID;            // unsigned long
-    CRITICAL_SECTION cs_SessionList;
-    // more information, what you need for your server.
-} g_SessionList[MAX_SESSION_LIMIT];
+#include "SessionInfo.h"
 
 class MessageSender
 {
@@ -31,7 +18,7 @@ public:
 	MessageSender() = default;
 	~MessageSender() = default;
 
-	void SendInitiation(
+	void SendInitiationMessages(
         SessionInfo g_SessionList[], SOCKET ClientSocket
     );
 

@@ -1,0 +1,56 @@
+#pragma once
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#include <WinSock2.h>
+
+// Link with ws2_32.lib
+#pragma comment(lib, "Ws2_32.lib")
+
+#include "MessageSender.h"
+
+#define DEFAULT_PORT      7890
+#define MAX_SESSION_LIMIT 100
+
+class Server
+{
+public:
+	Server(MessageSender* msgSender);
+	~Server() = default;
+
+	bool Init();
+	void Run();
+	void Exit();
+
+private:
+	int AddNewSession(SOCKET NewSocket);
+	void CloseSession(int SessionIndex);
+
+	static DWORD WINAPI RecvThread(void* arg);
+	void DoRecv(int SessionIndex);
+
+	void ReportBytesBufferReceived(int MessageSize, char MessageBuffer[]);
+
+	WSADATA     WsaData{};						/// Declare some variables
+	sockaddr_in ServerAddress{};				/// Socket address to be passed to bind
+	SOCKET      ListenSocket = INVALID_SOCKET;  /// Listening socket to be created
+	SOCKET      ClientSocket = INVALID_SOCKET;  /// Client socket to be created
+	sockaddr_in ClientAddress{};				/// Address of connected socket
+	int         ClientAddressLen{};				/// Length for sockaddr_in.
+
+	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
+
+	bool isDebugging{ false };
+
+	MessageSender* msgSender{ nullptr };
+};
+
+// Need to have this struct to pass information into the RecvThread() function
+// as one parameter.
+struct ThreadContext
+{
+	Server* Srv;
+	int SessionIndex;
+};
