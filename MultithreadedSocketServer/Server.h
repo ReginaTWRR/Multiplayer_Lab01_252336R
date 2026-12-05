@@ -35,14 +35,12 @@ private:
 
 	WSADATA     WsaData{};						/// Declare some variables
 	sockaddr_in ServerAddress{};				/// Socket address to be passed to bind
+	sockaddr_in ClientAddress{};				/// Address of connected socket
 	SOCKET      ListenSocket = INVALID_SOCKET;  /// Listening socket to be created
 	SOCKET      ClientSocket = INVALID_SOCKET;  /// Client socket to be created
-	sockaddr_in ClientAddress{};				/// Address of connected socket
 	int         ClientAddressLen{};				/// Length for sockaddr_in.
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
-
-	bool isDebugging{ false };
 
 	MessageSender* msgSender{ nullptr };
 };

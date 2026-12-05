@@ -8,7 +8,7 @@ Server::Server(MessageSender* msgSender)
 bool Server::Init()
 {
 	// Used to return function results
-	int Result = 0;
+	int Result{};
 
 	// Initialise the session structure array
 	for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
@@ -285,11 +285,8 @@ void Server::DoRecv(int SessionIndex)
 				"Received from SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
 				SessionIndex, SessionID->hThread, SessionID->dwThreadID
 			);
-
-			if (isDebugging)
-			{
-				ReportBytesBufferReceived(RecvResult, RecvBuffer);
-			}
+			
+			ReportBytesBufferReceived(RecvResult, RecvBuffer);
 
 			// TODO: Process the packet
 		}
