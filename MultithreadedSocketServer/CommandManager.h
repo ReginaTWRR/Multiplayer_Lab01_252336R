@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Command.h"
+#include "ClientContext.h"
 #include "MessageSender.h"
 
 class CommandManager final
@@ -11,7 +12,7 @@ public:
 	~CommandManager() = default;
 
 	void Init();
-	Command* CheckReceivedCommand(CommandContext* Ctx);
+	Command* CheckReceivedCommand(ClientContext* Ctx);
 
 private:
 	void DefineCommands();

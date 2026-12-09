@@ -1,3 +1,15 @@
-﻿  MultiplexingServer.cpp
+﻿  main.cpp
+  MessageBroadcaster.cpp
+  MultiplexingServer.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(16,20): warning C4018: '<': signed/unsigned mismatch
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(38,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(41,44): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(50,20): warning C4018: '<': signed/unsigned mismatch
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(83,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(93,41): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(104,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(113,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MessageBroadcaster.cpp(126,43): warning C4267: 'argument': conversion from 'size_t' to 'int', possible loss of data
 C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Server\MultiplexingServer.cpp(163,20): warning C4018: '<': signed/unsigned mismatch
+  Generating Code...
   MultiplexingServer.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\x64\Debug\MultiplexingServer.exe

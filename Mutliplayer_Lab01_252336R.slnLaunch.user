@@ -4,11 +4,13 @@
     "Projects": [
       {
         "Path": "MultithreadedSocketServer\\MultithreadedSocketServer.vcxproj",
-        "Action": "StartWithoutDebugging"
+        "Action": "Start",
+        "DebugTarget": "Local Windows Debugger"
       },
       {
         "Path": "MultithreadedSocketClient\\MultithreadedSocketClient.vcxproj",
-        "Action": "Start"
+        "Action": "Start",
+        "DebugTarget": "Local Windows Debugger"
       }
     ]
   }

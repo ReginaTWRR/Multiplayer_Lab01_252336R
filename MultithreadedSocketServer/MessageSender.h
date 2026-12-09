@@ -9,28 +9,10 @@
 #pragma comment(lib, "Ws2_32.lib")
 
 #include "SessionInfo.h"
+#include "ClientContext.h"
 
 using std::string;
 using std::to_string;
-
-struct MessageContext
-{
-    const SessionInfo* SessionList{ nullptr };
-    const char* MessageBuffer{ nullptr };
-    size_t MessageBufferLength{};
-    int SenderSessionID;
-
-    MessageContext(
-        const SessionInfo* SessionList,
-        const char* MessageBuffer, size_t MessageBufferLength,
-        int SenderSessionID
-    )
-        : SessionList{ SessionList }
-        , MessageBuffer{ MessageBuffer }, MessageBufferLength{ MessageBufferLength }
-        , SenderSessionID{ SenderSessionID }
-    {
-    }
-};
 
 struct WhisperParts
 {
@@ -46,8 +28,9 @@ public:
 
 	int SendInitiationMessages(SessionInfo SessionList[], SOCKET ClientSocket);
 
-    bool SendBroadcast(MessageContext* Ctx);
-    bool SendWhisper(MessageContext* Ctx);
+    bool SendBroadcast(ClientContext* Ctx);
+    bool SendWhisper(ClientContext* Ctx);
+    bool SendUserList(ClientContext* Ctx);
 
     bool IsSocketConnected(const SessionInfo SessionList[], SOCKET Socket);
 

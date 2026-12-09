@@ -90,7 +90,7 @@ bool Server::Init()
 
 void Server::Run()
 {
-	int SessionID{};
+	int SessionId{};
 
 	// Main loop
 	do
@@ -116,16 +116,16 @@ void Server::Run()
 		}
 
 		// Add the new session to our SessionList
-		SessionID = AddNewSession(ClientSocket);
+		SessionId = AddNewSession(ClientSocket);
 
-		if (SessionID == -1)
+		if (SessionId == -1)
 		{
 			printf("Session list is full.\n");
 			closesocket(ClientSocket);
 			continue;
 		}
 
-		SessionInfo* SessInfo = &SessionList[SessionID];
+		SessionInfo* SessInfo = &SessionList[SessionId];
 		HANDLE* hThread = &SessInfo->hThread;
 
 		printf(
@@ -135,7 +135,7 @@ void Server::Run()
 			ClientAddress.sin_addr.S_un.S_un_b.s_b3,
 			ClientAddress.sin_addr.S_un.S_un_b.s_b4,
 			ntohs(ClientAddress.sin_port),
-			SessionID
+			SessionId
 		);
 
 		// Send the initiation message to the client
@@ -144,13 +144,13 @@ void Server::Run()
 		if (Result == SOCKET_ERROR)
 		{
 			printf("Send failed: %d\n", WSAGetLastError());
-			CloseSession(SessionID);
+			CloseSession(SessionId);
 			return;
 		}
 
 		// Create thread for new connected session
 		ThreadContext* Ctx = new ThreadContext{
-			this, SessionID
+			this, SessionId
 		};
 
 		*hThread = CreateThread(
@@ -164,7 +164,7 @@ void Server::Run()
 		if (*hThread == NULL)
 		{
 			printf("Create thread failed with error: %d", WSAGetLastError());
-			CloseSession(SessionID);
+			CloseSession(SessionId);
 			delete Ctx;
 		}
 	} while (1);
@@ -181,11 +181,11 @@ void Server::Exit() const
 
 int Server::AddNewSession(SOCKET NewSocket)
 {
-	int SessionID{};
+	int SessionId{};
 
-	for (SessionID = 0; SessionID < MAX_SESSION_LIMIT; ++SessionID)
+	for (SessionId = 0; SessionId < MAX_SESSION_LIMIT; ++SessionId)
 	{
-		SessionInfo* SessInfo = &SessionList[SessionID];
+		SessionInfo* SessInfo = &SessionList[SessionId];
 		SOCKET SessionSocket = SessInfo->Socket;
 
 		// Find the empty slot
@@ -199,16 +199,16 @@ int Server::AddNewSession(SOCKET NewSocket)
 
 			// More information for Session
 
-			return SessionID;
+			return SessionId;
 		}
 	}
 
 	return -1; // SessionList is FULL!
 }
 
-void Server::CloseSession(int SessionID)
+void Server::CloseSession(int SessionId)
 {
-	SessionInfo* SessInfo = &SessionList[SessionID];
+	SessionInfo* SessInfo = &SessionList[SessionId];
 	SOCKET SessionSocket = SessInfo->Socket;
 
 	// Close an existing socket
@@ -220,7 +220,7 @@ void Server::CloseSession(int SessionID)
 
 	printf(
 		"Connection closed. SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
-		SessionID, SessInfo->hThread, SessInfo->dwThreadID
+		SessionId, SessInfo->hThread, SessInfo->dwThreadID
 	);
 
 	// Reset the structure data
@@ -236,11 +236,11 @@ DWORD WINAPI Server::RecvThread(void* arg)
 {
 	ThreadContext* Ctx = (ThreadContext*)arg;
 	Server* Srv = Ctx->Srv;
-	int SessionID = Ctx->SessionID;
+	int SessionId = Ctx->SessionId;
 
 	delete Ctx;
 
-	Srv->DoRecv(SessionID);
+	Srv->DoRecv(SessionId);
 
 	return 0;
 }
@@ -249,18 +249,18 @@ DWORD WINAPI Server::RecvThread(void* arg)
 /// Function that does the actual work for the RecvThread as it has access to class
 /// parameters.
 /// </summary>
-void Server::DoRecv(int SessionID)
+void Server::DoRecv(int SessionId)
 {
 	int RecvResult{};
 	char RecvBuffer[DEFAULT_BUFLEN]{};
 
-	SessionInfo* SessInfo = &SessionList[SessionID];
+	SessionInfo* SessInfo = &SessionList[SessionId];
 	SOCKET SessionSocket = SessInfo->Socket;
 	char* SessionMessageBuffer = SessInfo->MessageBuffer;
 
 	printf(
 		"New thread created for SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
-		SessionID, SessInfo->hThread, SessInfo->dwThreadID
+		SessionId, SessInfo->hThread, SessInfo->dwThreadID
 	);
 
 	while (1)
@@ -286,7 +286,7 @@ void Server::DoRecv(int SessionID)
 
 			printf(
 				"Received from SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
-				SessionID, SessInfo->hThread, SessInfo->dwThreadID
+				SessionId, SessInfo->hThread, SessInfo->dwThreadID
 			);
 			
 			ReportBytesBufferReceived(RecvResult, RecvBuffer);
@@ -305,25 +305,26 @@ void Server::DoRecv(int SessionID)
 		}
 
 		// Check if we received a command from the client
-		CommandContext* CmdCtx = new CommandContext{
-			SessionList, SessionID, RecvBuffer, strlen(RecvBuffer)
+		ClientContext* Ctx = new ClientContext{
+			SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
 		};
-		Command* Cmd = CmdManager->CheckReceivedCommand(CmdCtx);
+		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
 
 		if (Cmd != nullptr)
 		{
-			Cmd->Execute(CmdCtx);
+			Cmd->Execute(Ctx);
 
-			delete CmdCtx;
-			CmdCtx = nullptr;
+			delete Ctx;
+			Ctx = nullptr;
 		}
 		else
 		{
 			// This is just a normal message. Broadcast it to the entire server
-			MessageContext* MsgCtx = new MessageContext{
-				SessionList, RecvBuffer, strlen(RecvBuffer), SessionID
+			ClientContext* Ctx = new ClientContext{
+				SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
 			};
-			if (!MsgSender->SendBroadcast(MsgCtx))
+
+			if (!MsgSender->SendBroadcast(Ctx))
 			{
 				printf("Send failed: %d\n", WSAGetLastError());
 				break;
@@ -332,7 +333,7 @@ void Server::DoRecv(int SessionID)
 	}
 
 	// Close the session
-	CloseSession(SessionID);
+	CloseSession(SessionId);
 }
 
 void Server::ReportBytesBufferReceived(int MessageSize, char MessageBuffer[])

@@ -17,22 +17,13 @@ int MessageSender::SendInitiationMessages(
     return 1;
 }
 
-bool MessageSender::SendBroadcast(MessageContext* Ctx)
+bool MessageSender::SendBroadcast(ClientContext* Ctx)
 {
-    MessageContext LocalCtx{
-        Ctx->SessionList,
-        Ctx->MessageBuffer, Ctx->MessageBufferLength,
-        Ctx->SenderSessionID
-    };
-
-    delete Ctx;
-    Ctx = nullptr;
-
     bool IsSuccess{ true };
 
-    SOCKET SenderSocket = LocalCtx.SessionList[LocalCtx.SenderSessionID].Socket;
+    SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
     string BroadcastedMessage = string(
-        LocalCtx.MessageBuffer, LocalCtx.MessageBufferLength
+        Ctx->MessageBuffer, Ctx->MessageBufferLength
     );
 
     string BroadcastMessage = "<CHAT: [" + to_string(SenderSocket) +
@@ -43,7 +34,7 @@ bool MessageSender::SendBroadcast(MessageContext* Ctx)
     // Loop through all connected clients and send them the broadcast message
     for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
     {
-        SOCKET CurrentSocket = LocalCtx.SessionList[i].Socket;
+        SOCKET CurrentSocket = Ctx->SessionList[i].Socket;
         if (CurrentSocket == INVALID_SOCKET) continue;
 
         Result = SendAMessage(CurrentSocket, BroadcastMessage);
@@ -60,30 +51,21 @@ bool MessageSender::SendBroadcast(MessageContext* Ctx)
     return IsSuccess;
 }
 
-bool MessageSender::SendWhisper(MessageContext* Ctx)
+bool MessageSender::SendWhisper(ClientContext* Ctx)
 {
-    MessageContext LocalCtx{
-        Ctx->SessionList,
-        Ctx->MessageBuffer, Ctx->MessageBufferLength,
-        Ctx->SenderSessionID
-    };
-
-    delete Ctx;
-    Ctx = nullptr;
-
     if (
-        LocalCtx.SenderSessionID < 0 ||
-        LocalCtx.SenderSessionID >= MAX_SESSION_LIMIT
+        Ctx->SessionId < 0 ||
+        Ctx->SessionId >= MAX_SESSION_LIMIT
     ) return false;
 
     int Result{};
 
     WhisperParts Parts{};
-    SOCKET SenderSocket = LocalCtx.SessionList[LocalCtx.SenderSessionID].Socket;
+    SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
 
     // Parse the command
     if (!ParseWhisperCommand(
-        string(LocalCtx.MessageBuffer, LocalCtx.MessageBufferLength), Parts
+        string(Ctx->MessageBuffer, Ctx->MessageBufferLength), Parts
     ))
     {
         SendAMessage(SenderSocket, "<Failed to whisper>\n");
@@ -98,7 +80,7 @@ bool MessageSender::SendWhisper(MessageContext* Ctx)
 
     // Check whether we have sent the whisper message successfully
     bool IsSuccess = (
-        IsSocketConnected(LocalCtx.SessionList, TargetSocket) &&
+        IsSocketConnected(Ctx->SessionList, TargetSocket) &&
         SendAMessage(TargetSocket, WhisperMessage)
     );
 
@@ -119,6 +101,11 @@ bool MessageSender::SendWhisper(MessageContext* Ctx)
     SendAMessage(SenderSocket, ResultMessage);
 
     return IsSuccess;
+}
+
+bool MessageSender::SendUserList(ClientContext* Ctx)
+{
+    return false;
 }
 
 bool MessageSender::IsSocketConnected(

@@ -18,7 +18,7 @@ void CommandManager::DefineCommands()
 			"Help",
 			"See a list of all commands available.",
 			{"/help", "/h"},
-			[this](CommandContext* Ctx) -> bool
+			[this](ClientContext* Ctx) -> bool
 			{
 				PrintAllCommands();
 				return true;
@@ -29,15 +29,20 @@ void CommandManager::DefineCommands()
 			"Whisper",
 			"Send a direct message to someone else.",
 			{"/whisper", "/w"},
-			[this](CommandContext* CmdCtx) -> bool
+			[this](ClientContext* Ctx) -> bool
 			{
-				MessageContext* MsgCtx = new MessageContext{
-					CmdCtx->SessionList,
-					CmdCtx->MessageBuffer, CmdCtx->MessageBufferLength,
-					CmdCtx->ClientSessionID
-				};
-				
-				return MsgSender->SendWhisper(MsgCtx);
+				bool IsSuccess = MsgSender->SendWhisper(Ctx);
+				return IsSuccess;
+			}
+		},
+		// List
+		Command{
+			"List",
+			"View a list of all connected clients.",
+			{"/list", "/l"},
+			[this](ClientContext* Ctx) -> bool
+			{
+				return MsgSender->SendUserList(Ctx);
 			}
 		},
 		// Quit
@@ -45,7 +50,7 @@ void CommandManager::DefineCommands()
 			"Quit",
 			"Exit the server and quit the client.",
 			{"/quit", "/exit", "/close", "/q"},
-			[this](CommandContext* Ctx) -> bool
+			[this](ClientContext* Ctx) -> bool
 			{
 				// TODO: Implement graceful quitting
 				return true;
@@ -70,7 +75,7 @@ void CommandManager::PrintAllCommands()
 /// Checks if the client has sent a command.
 /// </summary>
 /// <returns>nullptr if no command was triggered, else return the triggered command.</returns>
-Command* CommandManager::CheckReceivedCommand(CommandContext* Ctx)
+Command* CommandManager::CheckReceivedCommand(ClientContext* Ctx)
 {
 	for (Command& Cmd : Commands)
 	{

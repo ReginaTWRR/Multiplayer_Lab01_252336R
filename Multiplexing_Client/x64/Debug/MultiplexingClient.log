@@ -1,2 +1,5 @@
 ﻿  main.cpp
+  PacketManager.cpp
+C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\Multiplexing_Client\PacketManager.cpp(73,19): warning C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+  Generating Code...
   MultiplexingClient.vcxproj -> C:\Users\Regina\source\repos\Multiplayer_Lab01_252336R\x64\Debug\MultiplexingClient.exe

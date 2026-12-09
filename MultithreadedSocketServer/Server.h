@@ -53,5 +53,5 @@ private:
 struct ThreadContext
 {
 	Server* Srv{ nullptr };
-	int SessionID{};
+	int SessionId{};
 };

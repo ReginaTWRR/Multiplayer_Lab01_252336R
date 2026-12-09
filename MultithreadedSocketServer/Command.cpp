@@ -8,13 +8,13 @@ Command::Command(
 	const string& Name,
 	const string& Description,
 	const vector<string>& Triggers,
-	const function<bool(CommandContext* Ctx)>& Action
+	const function<bool(ClientContext* Ctx)>& Action
 )
 	: Name{ Name }, Description{ Description }, Triggers{ Triggers }, Action{ Action }
 {
 }
 
-bool Command::Execute(CommandContext* Ctx)
+bool Command::Execute(ClientContext* Ctx)
 {
 	bool Result = Action(Ctx);
 	return Result;
@@ -25,7 +25,7 @@ bool Command::Execute(CommandContext* Ctx)
 /// </summary>
 /// <param name="MessageBuffer">The message buffer received from the client.</param>
 /// <returns>A boolean to indicate whether the check is true or false.</returns>
-bool Command::CheckReceivedTrigger(CommandContext* Ctx)
+bool Command::CheckReceivedTrigger(ClientContext* Ctx)
 {
 	string BufferString = Ctx->MessageBuffer;
 
