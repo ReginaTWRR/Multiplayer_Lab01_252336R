@@ -26,6 +26,10 @@ public:
 	void Run();
 	void Exit() const;
 
+	bool RequestCloseClient(ClientContext* Ctx);
+
+	int IsSocketConnected(SOCKET Socket);
+
 private:
 	int AddNewSession(SOCKET NewSocket);
 	void CloseSession(int SessionID);

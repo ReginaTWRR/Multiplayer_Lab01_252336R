@@ -139,7 +139,7 @@ void Server::Run()
 		);
 
 		// Send the initiation message to the client
-		int Result = MsgSender->SendInitiationMessages(SessionList, ClientSocket);
+		int Result = MsgSender->SendInitiation(SessionList, ClientSocket);
 
 		if (Result == SOCKET_ERROR)
 		{
@@ -177,6 +177,43 @@ void Server::Exit() const
 
 	// Terminate use of the Winsock 2 DLL (Ws2_32.dll)
 	WSACleanup();
+}
+
+bool Server::RequestCloseClient(ClientContext* Ctx)
+{
+	SOCKET SenderSocket = SessionList[Ctx->SessionId].Socket;
+
+	// Check if the client has a valid session in the server
+	if (IsSocketConnected(SenderSocket) == -1)
+	{
+		MsgSender->SendAMessage(
+			SenderSocket,
+			"<Failed to close the connection>\n"
+		);
+
+		return false;
+	}
+
+	// Send quit message to clients
+	MsgSender->SendQuit(Ctx);
+
+	// Close the session
+	CloseSession(Ctx->SessionId);
+
+	return true;
+}
+
+int Server::IsSocketConnected(SOCKET Socket)
+{
+	if (Socket == INVALID_SOCKET) return -1;
+
+	for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
+	{
+		// There is currently a session using this socket
+		if (SessionList[i].Socket == Socket) return i;
+	}
+
+	return -1;
 }
 
 int Server::AddNewSession(SOCKET NewSocket)
@@ -319,7 +356,7 @@ void Server::DoRecv(int SessionId)
 		}
 		else
 		{
-			// This is just a normal message. Broadcast it to the entire server
+			// This is just a normal message. Broadcast it to all clients
 			ClientContext* Ctx = new ClientContext{
 				SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
 			};

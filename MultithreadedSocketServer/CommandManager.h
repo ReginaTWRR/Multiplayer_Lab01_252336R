@@ -5,10 +5,11 @@
 #include "ClientContext.h"
 #include "MessageSender.h"
 
+class Server;
 class CommandManager final
 {
 public:
-	CommandManager(MessageSender* MsgSender);
+	CommandManager(Server* Svr, MessageSender* MsgSender);
 	~CommandManager() = default;
 
 	void Init();
@@ -20,5 +21,6 @@ private:
 
 	vector<Command> Commands;
 
+	Server* Svr{ nullptr };
 	MessageSender* MsgSender{ nullptr };
 };

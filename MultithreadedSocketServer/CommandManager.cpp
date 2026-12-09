@@ -1,7 +1,8 @@
 #include "CommandManager.h"
+#include "Server.h"
 
-CommandManager::CommandManager(MessageSender* MsgSender)
-	: MsgSender{ MsgSender }
+CommandManager::CommandManager(Server* Svr, MessageSender* MsgSender)
+	: Svr{ Svr }, MsgSender{ MsgSender }
 {
 }
 
@@ -31,8 +32,7 @@ void CommandManager::DefineCommands()
 			{"/whisper", "/w"},
 			[this](ClientContext* Ctx) -> bool
 			{
-				bool IsSuccess = MsgSender->SendWhisper(Ctx);
-				return IsSuccess;
+				return MsgSender->SendWhisper(Ctx);
 			}
 		},
 		// List
@@ -52,8 +52,7 @@ void CommandManager::DefineCommands()
 			{"/quit", "/exit", "/close", "/q"},
 			[this](ClientContext* Ctx) -> bool
 			{
-				// TODO: Implement graceful quitting
-				return true;
+				return Svr->RequestCloseClient(Ctx->SessionId);
 			}
 		}
 	};

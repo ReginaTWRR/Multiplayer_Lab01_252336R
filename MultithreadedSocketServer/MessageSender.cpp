@@ -1,15 +1,21 @@
 #include "MessageSender.h"
+#include "Server.h"
 
-int MessageSender::SendInitiationMessages(
+MessageSender::MessageSender(Server* Svr)
+    : Svr{ Svr }
+{
+}
+
+int MessageSender::SendInitiation(
     SessionInfo SessionList[], SOCKET ClientSocket
 )
 {
-    if (SendWelcomeMessage(ClientSocket) == SOCKET_ERROR)
+    if (SendWelcome(ClientSocket) == SOCKET_ERROR)
     {
         return SOCKET_ERROR;
     }
 
-    if (SendInfoNoticeMessages(SessionList, ClientSocket) == SOCKET_ERROR)
+    if (SendInfoNotice(SessionList, ClientSocket) == SOCKET_ERROR)
     {
         return SOCKET_ERROR;
     }
@@ -80,7 +86,7 @@ bool MessageSender::SendWhisper(ClientContext* Ctx)
 
     // Check whether we have sent the whisper message successfully
     bool IsSuccess = (
-        IsSocketConnected(Ctx->SessionList, TargetSocket) &&
+        (Svr->IsSocketConnected(TargetSocket) != -1) &&
         SendAMessage(TargetSocket, WhisperMessage)
     );
 
@@ -134,36 +140,38 @@ bool MessageSender::SendUserList(ClientContext* Ctx)
     return true;
 }
 
-bool MessageSender::IsSocketConnected(
-    const SessionInfo SessionList[], SOCKET Socket
-)
+/// <summary>
+/// This function is called from the Server's RequestCloseClient()
+/// </summary>
+bool MessageSender::SendQuit(ClientContext* Ctx)
 {
-    if (Socket == INVALID_SOCKET) return false;
+    SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
 
-    for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
-    {
-        // There is currently a session using this socket
-        if (SessionList[i].Socket == Socket) return true;
-    }
+    // Send the server's approval message to the sender
+    string ResultMessage = "<Request approved, quitting the server...>\n";
+
+    SendAMessage(SenderSocket, ResultMessage);
+
+    // TODO: Broadcast the "Client has left" message to all clients.
 
     return false;
 }
 
-int MessageSender::SendWelcomeMessage(SOCKET ClientSocket)
+int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
 {
-    char WelcomeMessage[BUFFSIZE]{};
-
-    sprintf_s(
-        WelcomeMessage,
-        "<Welcome to my Multithreaded Server! Your Session ID is [%llu]. "
-        "Type /help for a list of available commands.>\n",
-        ClientSocket
-    );
-
-    return send(ClientSocket, WelcomeMessage, strlen(WelcomeMessage), 0);
+    return send(TargetSocket, Message.c_str(), static_cast<int>(Message.size()), 0);
 }
 
-int MessageSender::SendInfoNoticeMessages(
+int MessageSender::SendWelcome(SOCKET ClientSocket)
+{
+    string WelcomeMessage = "<Welcome to my Multithreaded Server! "
+                            "Your Session ID is [" + to_string(ClientSocket) +
+                            "]. Type /help for a list of available commands.>\n";
+
+    return SendAMessage(ClientSocket, WelcomeMessage);
+}
+
+int MessageSender::SendInfoNotice(
     SessionInfo SessionList[], SOCKET ClientSocket
 )
 {
@@ -211,7 +219,7 @@ int MessageSender::SendInfoNoticeMessages(
     if (!WasInfoMessageSent)
     {
         InfoMessage = "<No other connected clients. "
-                        "Invite a friend a to join the server!>\n";
+                        "Invite a friend to join the server!>\n";
 
         if (SendAMessage(ClientSocket, InfoMessage) == SOCKET_ERROR)
         {
@@ -270,9 +278,4 @@ bool MessageSender::ParseWhisperCommand(const string& Buffer, WhisperParts& Part
     Parts.Message = &Buffer[ParseIndex];
 
     return true;
-}
-
-int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
-{
-    return send(TargetSocket, Message.c_str(), static_cast<int>(Message.size()), 0);
 }

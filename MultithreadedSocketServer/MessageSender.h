@@ -20,25 +20,27 @@ struct WhisperParts
     string Message{};
 };
 
+class Server;
 class MessageSender final
 {
 public:
-	MessageSender() = default;
+	MessageSender(Server* Svr);
 	~MessageSender() = default;
 
-	int SendInitiationMessages(SessionInfo SessionList[], SOCKET ClientSocket);
+	int SendInitiation(SessionInfo SessionList[], SOCKET ClientSocket);
 
     bool SendBroadcast(ClientContext* Ctx);
     bool SendWhisper(ClientContext* Ctx);
     bool SendUserList(ClientContext* Ctx);
+    bool SendQuit(ClientContext* Ctx);
 
-    bool IsSocketConnected(const SessionInfo SessionList[], SOCKET Socket);
+    int SendAMessage(SOCKET TargetSocket, const string& Message);
 
 private:
-    int SendWelcomeMessage(SOCKET ClientSocket);
-    int SendInfoNoticeMessages(SessionInfo SessionList[], SOCKET ClientSocket);
+    int SendWelcome(SOCKET ClientSocket);
+    int SendInfoNotice(SessionInfo SessionList[], SOCKET ClientSocket);
 
     bool ParseWhisperCommand(const string& Buffer, WhisperParts& Parts);
 
-    int SendAMessage(SOCKET TargetSocket, const string& Message);
+    Server* Svr{ nullptr };
 };
