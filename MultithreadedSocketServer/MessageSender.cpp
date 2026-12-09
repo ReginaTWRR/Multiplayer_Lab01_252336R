@@ -105,7 +105,33 @@ bool MessageSender::SendWhisper(ClientContext* Ctx)
 
 bool MessageSender::SendUserList(ClientContext* Ctx)
 {
-    return false;
+    SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+
+    string Message = "***** User List *****\n\n";
+
+    // Loop through all connected clients and print out their SessionIds
+    for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
+    {
+        SOCKET CurrentSocket = Ctx->SessionList[i].Socket;
+
+        if (CurrentSocket == INVALID_SOCKET) continue;
+        
+        Message += "      [" + to_string(CurrentSocket) + "]";
+
+        // If this is the client's socket, point it out to them
+        if (CurrentSocket == SenderSocket)
+        {
+            Message += " <--- This is you";
+        }
+
+        Message += "\n";
+    }
+
+    Message += "\n***** End of List *****\n";
+
+    SendAMessage(SenderSocket, Message);
+
+    return true;
 }
 
 bool MessageSender::IsSocketConnected(
