@@ -126,10 +126,12 @@
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="ConsolePrinter.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="PacketManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Client.h" />
     <ClInclude Include="ConsolePrinter.h" />
+    <ClInclude Include="PacketManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
