@@ -13,13 +13,15 @@
 /// Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
+#include "ConsolePrinter.h"
+
 #define DEFAULT_BUFLEN 1024
 #define DEFAULT_PORT   7890
 
 class Client final
 {
 public:
-	Client() = default;
+	Client(ConsolePrinter* ConPrinter);
 	~Client() = default;
 
 	bool Init();
@@ -42,4 +44,6 @@ private:
 	int         BufferLen{};						/// Length of the message buffer
 
 	bool isDebugging = false;
+
+	ConsolePrinter* ConPrinter{ nullptr };
 };

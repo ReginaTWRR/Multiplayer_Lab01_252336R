@@ -5,7 +5,8 @@
 
 int main(void)
 {
-    Client* Clt = new Client();
+    ConsolePrinter* ConPrinter = new ConsolePrinter{};
+    Client* Clt = new Client{ ConPrinter };
 
     if (Clt->Init())
     {
@@ -14,6 +15,7 @@ int main(void)
 
     Clt->Exit();
 
+    delete ConPrinter;
     delete Clt;
 
     return 0;

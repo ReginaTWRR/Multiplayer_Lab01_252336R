@@ -1,5 +1,9 @@
 #include "Client.h"
 
+Client::Client(ConsolePrinter* ConPrinter)
+{
+}
+
 bool Client::Init()
 {
 	// Return value for function result
@@ -147,7 +151,7 @@ void Client::DoRecv()
 		}
 		else if (Result == 0)
 		{
-			printf("<Disconnected from server.>\n");
+			ConPrinter->SlowPrint("<Disconnected from server.>\n");
 			break;
 		}
 		else
