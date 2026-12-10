@@ -25,6 +25,11 @@ public:
 		const int MaxBufferSize,
 		const char PacketId[], const char PacketData[], const int PacketDataLength
 	);
+	int DecodeData(
+		const char Packet[],
+		char PacketId[], int& PacketIdLength,
+		char PacketData[], int& PacketDataLength
+	);
 
 	void TestInput();
 

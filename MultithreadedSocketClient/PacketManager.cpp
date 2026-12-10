@@ -132,6 +132,68 @@ int PacketManager::EncodeData(
 	return Total;	// Total packet length
 }
 
+/// <summary>
+/// Decode the received packet and pick up PacketID and PacketData from Packet.
+/// </summary>
+/// <param name="Packet">(in): The original packet which is received from the network.</param>
+/// <param name="PacketId">(out): The packet ID code from the packet.</param>
+/// <param name="PacketIdLength">(out): The length of the PacketID.</param>
+/// <param name="PacketData">(out): The data string part of the packet data.</param>
+/// <param name="PacketDataLength">(out): The length of the PacketData.</param>
+/// <returns>The total length of the data. If any error, return -1.</returns>
+int PacketManager::DecodeData(
+	const char Packet[],
+	char PacketId[], int& PacketIdLength,
+	char PacketData[], int& PacketDataLength
+)
+{
+	PacketIdLength = PacketDataLength = 0;
+
+	int PacketLength = (int)strlen(Packet);
+	if (
+		PacketLength < 8 || Packet[0] != '<' || Packet[PacketLength - 1] != '>'
+	) return -1;	// "<X 000>" is the smallest
+
+	// 1. Packet ID: From after '>' up to the first space.
+	int Pos = 1;
+	
+	while (Pos < PacketLength && Packet[Pos] != ' ')
+	{
+		++Pos;
+	}
+
+	// Verify that the Packet ID is valid
+	int IdLength = Pos - 1;
+	if (IdLength <= 0 || IdLength >= BUFSIZ || Pos + 5 > PacketLength) return -1;
+
+	// 2. Size: The 3 characters after the ID, followed by a space.
+	if (Packet[Pos + 4] != ' ') return -1;	// Check that it is 3 digits
+	int Size = atoi(&Packet[Pos + 1]);	// atoi stops at the space
+
+	Pos += 5;
+
+	// 3. Data: Everything between the size and the trailer must be exactly Size characters.
+	int DataLength = (PacketLength - 1) - Pos;
+	if (DataLength != Size || DataLength >= BUFSIZ) return -1;	// Verify the length
+
+	// Set all the data before returning
+	memcpy(PacketId, &Packet[1], IdLength);
+	PacketId[IdLength] = '\0';
+
+	memcpy(PacketData, &Packet[Pos], DataLength);
+	PacketData[DataLength] = '\0';
+
+	PacketIdLength = IdLength;
+	PacketDataLength = DataLength;
+
+	printf(
+		"Decoded message: %s Data: %s Length: %d\n",
+		PacketId, PacketData, PacketDataLength
+	);
+
+	return DataLength;
+}
+
 void PacketManager::TestInput()
 {
 	char PacketBuffer[BUFSIZ];
@@ -174,13 +236,29 @@ void PacketManager::TestInput()
 	// EncodeData()
 	char Packet[BUFSIZ];
 	int PacketDataLength = (int)strlen(PacketBuffer);
-	int PacketLength = EncodeData(
+	int PacketLength{};
+
+	PacketLength = EncodeData(
 		Packet, BUFSIZ, "STHELS", PacketBuffer, PacketDataLength
 	);
 
 	if (PacketLength < 0)
 	{
 		printf("PacketManager: Failed to encode data.\n");
+	}
+
+	// DecodeData()
+	char PacketId[BUFSIZ];
+	char PacketData[BUFSIZ];
+	int PacketIdLength{};
+
+	PacketLength = DecodeData(
+		Packet, PacketId, PacketIdLength, PacketData, PacketDataLength
+	);
+
+	if (PacketLength < 0)
+	{
+		printf("PacketManager: Failed to decode data.\n");
 	}
 }
 
