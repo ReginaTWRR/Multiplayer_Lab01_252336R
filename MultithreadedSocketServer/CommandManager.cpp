@@ -52,7 +52,7 @@ void CommandManager::DefineCommands()
 			{"/quit", "/exit", "/close", "/q"},
 			[this](ClientContext* Ctx) -> bool
 			{
-				return Svr->RequestCloseClient(Ctx->SessionId);
+				return Svr->RequestCloseClient(Ctx);
 			}
 		}
 	};

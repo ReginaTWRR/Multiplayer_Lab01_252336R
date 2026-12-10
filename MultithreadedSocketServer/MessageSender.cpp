@@ -37,15 +37,9 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
 
     int Result{};
 
-    // Loop through all connected clients and send them the broadcast message
-    for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
-    {
-        SOCKET CurrentSocket = Ctx->SessionList[i].Socket;
-        if (CurrentSocket == INVALID_SOCKET) continue;
-
-        Result = SendAMessage(CurrentSocket, BroadcastMessage);
-        if (Result == SOCKET_ERROR) IsSuccess = false;
-    }
+    // Send out the broadcast
+    Result = SendABroadcast(Ctx->SessionList, BroadcastMessage);
+    if (Result == SOCKET_ERROR) IsSuccess = false;
 
     if (!IsSuccess)
     {
@@ -149,10 +143,12 @@ bool MessageSender::SendQuit(ClientContext* Ctx)
 
     // Send the server's approval message to the sender
     string ResultMessage = "<Request approved, quitting the server...>\n";
-
     SendAMessage(SenderSocket, ResultMessage);
 
-    // TODO: Broadcast the "Client has left" message to all clients.
+    // Let other clients know that someone has just left
+    string QuitMessage = "<[" + to_string(SenderSocket) +
+                            "] has left the server. Goodbye!>\n";
+    SendABroadcast(Ctx->SessionList, QuitMessage);
 
     return false;
 }
@@ -160,6 +156,27 @@ bool MessageSender::SendQuit(ClientContext* Ctx)
 int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
 {
     return send(TargetSocket, Message.c_str(), static_cast<int>(Message.size()), 0);
+}
+
+/// <summary>
+/// Function to send a message to all clients.
+/// </summary>
+/// <returns>0 if success, SOCKET_ERROR if an error was encountered.</returns>
+int MessageSender::SendABroadcast(const SessionInfo* SessionList, const string& Message)
+{
+    int Result{};
+
+    // Loop through all connected clients and send them the message
+    for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
+    {
+        SOCKET CurrentSocket = SessionList[i].Socket;
+        if (CurrentSocket == INVALID_SOCKET) continue;
+
+        Result = SendAMessage(CurrentSocket, Message);
+        if (Result == SOCKET_ERROR) return Result;
+    }
+
+    return 0;
 }
 
 int MessageSender::SendWelcome(SOCKET ClientSocket)

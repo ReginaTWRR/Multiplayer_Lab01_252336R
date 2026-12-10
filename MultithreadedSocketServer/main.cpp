@@ -10,24 +10,20 @@ using namespace std;
 
 int main(void)
 {
-    Server* Svr{ nullptr };
-    CommandManager* CmdManager{ nullptr };
-    MessageSender* MsgSender{ nullptr };
+    Server* Svr = new Server{};
+    MessageSender* MsgSender = new MessageSender{ Svr };
+    CommandManager* CmdManager = new CommandManager{ Svr, MsgSender };
 
-    Svr = new Server{ MsgSender, CmdManager };
-    CmdManager = new CommandManager{ Svr, MsgSender };
-    MsgSender = new MessageSender{ Svr };
-
-    if (Svr->Init())
+    if (Svr->Init(MsgSender, CmdManager))
     {
         Svr->Run();
     }
 
     Svr->Exit();
 
-    delete Svr;
-    delete CmdManager;
     delete MsgSender;
+    delete CmdManager;
+    delete Svr;
 
     return 0;
 }

@@ -19,10 +19,10 @@
 class Server final
 {
 public:
-	Server(MessageSender* MsgSender, CommandManager* CmdManager);
+	Server() = default;
 	~Server() = default;
 
-	bool Init();
+	bool Init(MessageSender* MsgSender, CommandManager* CmdManager);
 	void Run();
 	void Exit() const;
 

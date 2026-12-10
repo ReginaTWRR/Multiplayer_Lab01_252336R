@@ -82,6 +82,7 @@ void Client::Run()
 			}
 		}
 
+		MessageBuffer[i] = '\0';	// In case '\n' is not encountered in the loop
 		BufferLen = i + 1;
 
 		// Send and receive the data on a connected socket
@@ -146,7 +147,7 @@ void Client::DoRecv()
 		}
 		else if (Result == 0)
 		{
-			printf("Connection closed\n");
+			printf("<Disconnected from server.>\n");
 			break;
 		}
 		else
@@ -157,6 +158,10 @@ void Client::DoRecv()
 
 		PrintPrompt();
 	} while (1);
+
+	// Close the thread
+	Exit();
+	ExitProcess(0);
 }
 
 void Client::PrintPrompt()

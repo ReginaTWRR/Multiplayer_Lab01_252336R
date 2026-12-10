@@ -35,6 +35,7 @@ public:
     bool SendQuit(ClientContext* Ctx);
 
     int SendAMessage(SOCKET TargetSocket, const string& Message);
+    int SendABroadcast(const SessionInfo* SessionList, const string& Message);
 
 private:
     int SendWelcome(SOCKET ClientSocket);

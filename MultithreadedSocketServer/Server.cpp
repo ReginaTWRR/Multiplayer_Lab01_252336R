@@ -1,12 +1,17 @@
 #include "Server.h"
 
-Server::Server(MessageSender* MsgSender, CommandManager* CmdManager)
-	: MsgSender{ MsgSender }, CmdManager{ CmdManager }
+bool Server::Init(MessageSender* MsgSender, CommandManager* CmdManager)
 {
-}
+	// Initialise dependencies
+	if (!MsgSender || !CmdManager)
+	{
+		printf("Server: Failed to initialise dependencies.");
+		return false;
+	}
 
-bool Server::Init()
-{
+	this->MsgSender = MsgSender;
+	this->CmdManager = CmdManager;
+
 	// Used to return function results
 	int Result{};
 
@@ -188,7 +193,7 @@ bool Server::RequestCloseClient(ClientContext* Ctx)
 	{
 		MsgSender->SendAMessage(
 			SenderSocket,
-			"<Failed to close the connection>\n"
+			"<Failed to quit the server.>\n"
 		);
 
 		return false;
@@ -197,8 +202,9 @@ bool Server::RequestCloseClient(ClientContext* Ctx)
 	// Send quit message to clients
 	MsgSender->SendQuit(Ctx);
 
-	// Close the session
-	CloseSession(Ctx->SessionId);
+	// Disable sends and receives on this socket (CloseSession() is called on
+	// the DoRecv() thread)
+	shutdown(SenderSocket, SD_BOTH);
 
 	return true;
 }
