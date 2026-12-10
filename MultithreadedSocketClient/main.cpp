@@ -5,8 +5,9 @@
 
 int main(void)
 {
+    PacketManager* PktManager = new PacketManager{};
     ConsolePrinter* ConPrinter = new ConsolePrinter{};
-    Client* Clt = new Client{ ConPrinter };
+    Client* Clt = new Client{ PktManager, ConPrinter };
 
     if (Clt->Init())
     {

@@ -1,6 +1,7 @@
 #include "Client.h"
 
-Client::Client(ConsolePrinter* ConPrinter)
+Client::Client(PacketManager* PktManager, ConsolePrinter* ConPrinter)
+	: PktManager{ PktManager }, ConPrinter{ ConPrinter }
 {
 }
 
@@ -58,9 +59,10 @@ bool Client::Init()
 		0, &dwThreadID
 	);
 
-	if (isDebugging)
+	if (IsDebugging)
 	{
 		printf("RecvThread created. Handle[%p], ThreadID[%lu]\n", hThread, dwThreadID);
+		PktManager->TestInput();
 	}
 
 	return true;
@@ -100,7 +102,7 @@ void Client::Run()
 			return;
 		}
 
-		if (isDebugging)
+		if (IsDebugging)
 		{
 			printf("Bytes sent: %ld\n", Result);
 		}
@@ -141,7 +143,7 @@ void Client::DoRecv()
 
 		if (Result > 0)
 		{
-			if (isDebugging)
+			if (IsDebugging)
 			{
 				printf("\n Bytes received: %d\n", Result);
 				printf("Message received: ");
@@ -170,7 +172,7 @@ void Client::DoRecv()
 
 void Client::PrintPrompt()
 {
-	if (isDebugging)
+	if (IsDebugging)
 	{
 		printf("Enter messages: ");
 	}

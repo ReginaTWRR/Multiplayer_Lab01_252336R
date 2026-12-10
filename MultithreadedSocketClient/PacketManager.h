@@ -14,11 +14,19 @@ public:
 	int AddData(char Buffer[], const char DataName[], const int Value);
 	int AddData(char Buffer[], const char DataName[], const char Value[]);
 
-	int DataParser(const char Packet[], const char DataName[]);
-	int DataParser(
+	int ParseData(const char Packet[], const char DataName[]);
+	int ParseData(
 		const char Packet[], const char DataName[],
 		char ReturnData[], int& ReturnSize
 	);
+
+	int EncodeData(
+		char Packet[],
+		const int MaxBufferSize,
+		const char PacketId[], const char PacketData[], const int PacketDataLength
+	);
+
+	void TestInput();
 
 private:
 	int GetData(const char Packet[], const char DataName[], string& DataString);

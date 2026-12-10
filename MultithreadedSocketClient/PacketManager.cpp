@@ -55,7 +55,7 @@ int PacketManager::AddData(char Buffer[], const char DataName[], const char Valu
 	return (int)strlen(Buffer);
 }
 
-int PacketManager::DataParser(const char Packet[], const char DataName[])
+int PacketManager::ParseData(const char Packet[], const char DataName[])
 {
 	string DataString{};
 	return GetData(Packet, DataName, DataString);
@@ -71,7 +71,7 @@ int PacketManager::DataParser(const char Packet[], const char DataName[])
 /// <param name="ReturnSize">(in/out): Pass in the size of the ReturnData buffer, it
 /// comes back as the string length of ReturnData.</param>
 /// <returns>If the packet doesn't have the data value of DataName, return 0.</returns>
-int PacketManager::DataParser(
+int PacketManager::ParseData(
 	const char Packet[], const char DataName[], char ReturnData[], int& ReturnSize
 )
 {
@@ -95,6 +95,93 @@ int PacketManager::DataParser(
 	ReturnSize = (int)DataString.size();
 
 	return ReturnSize;
+}
+
+/// <summary>
+/// Encode the final sending packet including the packet header, trailer, and
+/// length of the data.
+/// </summary>
+/// <param name="Packet">(out): The final packet buffer after encoding.</param>
+/// <param name="MaxBufferSize">(in): Maximum available size of the Packet buffer (in bytes).</param>
+/// <param name="PacketId">(in): The ID code of this packet.</param>
+/// <param name="PacketData">(in): The data string of the packet. This is the
+/// result buffer from the AddData() function.</param>
+/// <param name="PacketDataLength">(in): The string length of PacketData.</param>
+/// <returns>The total length of the packet. If any error, return -1.</returns>
+int PacketManager::EncodeData(
+	char Packet[],
+	const int MaxBufferSize,
+	const char PacketId[], const char PacketData[], const int PacketDataLength
+)
+{
+	int PacketIdLength = (int)strlen(PacketId);
+
+	if (PacketDataLength < 0 || PacketDataLength > MaxBufferSize) return -1;
+	if (PacketIdLength > 6) return -1;	// Must fit in 6 characters
+
+	int Total = PacketIdLength + PacketDataLength + 7;	// < ID _ 000 _ DATA >
+	if (Total + 1 > MaxBufferSize) return -1;	// +1 for the '\0'
+
+	sprintf_s(
+		Packet, MaxBufferSize, "<%s %03d %.*s>",
+		PacketId, PacketDataLength, PacketDataLength, PacketData
+	);
+
+	printf("Encoded message: %s\n", Packet);
+
+	return Total;	// Total packet length
+}
+
+void PacketManager::TestInput()
+{
+	char PacketBuffer[BUFSIZ];
+	memset(PacketBuffer, '\0', BUFSIZ);
+
+	// AddData()
+	AddData(PacketBuffer, "ATT", 65);
+	AddData(PacketBuffer, "DEF", 50);
+	AddData(PacketBuffer, "DEX", 60);
+	AddData(PacketBuffer, "HP", 92);
+	AddData(PacketBuffer, "MSG", "Your Status");
+
+	printf("Test message: %s\n", PacketBuffer);
+
+	// ParseData()
+	struct CharacterData
+	{
+		int Attack{};
+		int Defence{};
+		int Dexterity{};
+		int Hp{};
+	};
+
+	CharacterData PCData{};
+	char MessageString[BUFSIZ];
+	int MessageSize = BUFSIZ;	// In: Buffer size, out: string length
+
+	PCData.Attack = ParseData(PacketBuffer, "ATT");
+	PCData.Defence = ParseData(PacketBuffer, "DEF");
+	PCData.Dexterity = ParseData(PacketBuffer, "DEX");
+	PCData.Hp = ParseData(PacketBuffer, "HP");
+
+	ParseData(PacketBuffer, "MSG", MessageString, MessageSize);
+
+	printf(
+		"Parse ATT: %d, DEF: %d, DEX: %d, HP: %d, MSG: %s\n",
+		PCData.Attack, PCData.Defence, PCData.Dexterity, PCData.Hp, MessageString
+	);
+
+	// EncodeData()
+	char Packet[BUFSIZ];
+	int PacketDataLength = (int)strlen(PacketBuffer);
+	int PacketLength = EncodeData(
+		Packet, BUFSIZ, "STHELS", PacketBuffer, PacketDataLength
+	);
+
+	if (PacketLength < 0)
+	{
+		printf("PacketManager: Failed to encode data.\n");
+	}
 }
 
 int PacketManager::GetData(

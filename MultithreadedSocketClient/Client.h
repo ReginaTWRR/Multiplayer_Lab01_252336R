@@ -13,6 +13,7 @@
 /// Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
+#include "PacketManager.h"
 #include "ConsolePrinter.h"
 
 #define DEFAULT_BUFLEN 1024
@@ -21,7 +22,7 @@
 class Client final
 {
 public:
-	Client(ConsolePrinter* ConPrinter);
+	Client(PacketManager* PktManager, ConsolePrinter* ConPrinter);
 	~Client() = default;
 
 	bool Init();
@@ -43,7 +44,8 @@ private:
 	char        MessageBuffer[DEFAULT_BUFLEN]{};	/// Buffer to recv from socket
 	int         BufferLen{};						/// Length of the message buffer
 
-	bool isDebugging = false;
+	bool IsDebugging{ true };
 
+	PacketManager* PktManager{ nullptr };
 	ConsolePrinter* ConPrinter{ nullptr };
 };
