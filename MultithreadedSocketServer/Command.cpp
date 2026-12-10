@@ -47,7 +47,7 @@ bool Command::CheckReceivedTrigger(ClientContext* Ctx)
 /// <returns>The print containing available triggers and description of the command.</returns>
 string Command::GetPrint() const
 {
-	string Print = Name + ": ";
+	string Print = "- " + Name + " (";
 
 	// Add all available triggers
 	for (const string& Trigger : Triggers)
@@ -59,7 +59,9 @@ string Command::GetPrint() const
 	Print.erase(Print.size() - 2);
 
 	// Add the description
-	Print += ": \n " + Description;
+	Print += "): \n " + Description;
+
+	Print += "\n\n";
 
 	return Print;
 }

@@ -17,7 +17,7 @@ public:
 
 private:
 	void DefineCommands();
-	void PrintAllCommands();
+	string GetHelpMenuPrint();
 
 	vector<Command> Commands;
 

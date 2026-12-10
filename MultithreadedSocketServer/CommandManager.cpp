@@ -21,8 +21,8 @@ void CommandManager::DefineCommands()
 			{"/help", "/h"},
 			[this](ClientContext* Ctx) -> bool
 			{
-				PrintAllCommands();
-				return true;
+				SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+				return MsgSender->SendAMessage(SenderSocket, GetHelpMenuPrint());
 			}
 		},
 		// Whisper
@@ -58,16 +58,18 @@ void CommandManager::DefineCommands()
 	};
 }
 
-void CommandManager::PrintAllCommands()
+string CommandManager::GetHelpMenuPrint()
 {
-	string Print = "\n";
+	string Print = "***** Help Menu *****\n\n";
 
 	for (const Command& Cmd : Commands)
 	{
-		Print += Cmd.GetPrint() + "\n";
+		Print += Cmd.GetPrint();
 	}
 
-	// TODO: Send the print back to the client
+	Print += "\n***** End of Help Menu *****\n";
+
+	return Print;
 }
 
 /// <summary>

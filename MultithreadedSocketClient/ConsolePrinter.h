@@ -12,6 +12,6 @@ public:
 
 	void SlowPrint(
 		const string& Text,
-		int SleepIntervalMs = 100, int PauseAfterFinishMs = 0
+		int SleepIntervalMs = 50, int PauseAfterFinishMs = 0
 	);
 };
