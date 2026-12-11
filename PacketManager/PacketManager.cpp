@@ -30,7 +30,7 @@ int PacketManager::AddData(char Buffer[], const char DataName[], const int Value
 	if (
 		Written < 0 ||								// Encoding error occurred
 		(size_t)Written >= BUFSIZ - BufferLength	// Didn't fit
-	) return -1;
+		) return -1;
 
 	return (int)strlen(Buffer);	// Return the new strlen
 }
@@ -152,11 +152,11 @@ int PacketManager::DecodeData(
 	int PacketLength = (int)strlen(Packet);
 	if (
 		PacketLength < 8 || Packet[0] != '<' || Packet[PacketLength - 1] != '>'
-	) return -1;	// "<X 000>" is the smallest
+		) return -1;	// "<X 000>" is the smallest
 
 	// 1. Packet ID: From after '>' up to the first space.
 	int Pos = 1;
-	
+
 	while (Pos < PacketLength && Packet[Pos] != ' ')
 	{
 		++Pos;
