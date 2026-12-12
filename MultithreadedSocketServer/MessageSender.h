@@ -2,14 +2,15 @@
 #pragma once
 
 #include <WinSock2.h>
-#include <stdio.h>
-#include <string>
 
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
 #include "SessionInfo.h"
 #include "ClientContext.h"
+
+#include <stdio.h>
+#include <string>
 
 using std::string;
 using std::to_string;

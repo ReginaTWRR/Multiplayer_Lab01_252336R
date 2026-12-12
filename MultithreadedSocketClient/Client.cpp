@@ -70,6 +70,8 @@ bool Client::Init(PacketManager* PktManager, ConsolePrinter* ConPrinter)
 		PktManager->TestInput();
 	}
 
+	PktContext = new PacketContext{};
+
 	return true;
 }
 
@@ -82,7 +84,7 @@ void Client::Run()
 	{
 		PrintPrompt();
 
-		for (i = 0; i < (DEFAULT_BUFLEN - 1); ++i)
+		for (i = 0; i < (BUFSIZ - 1); ++i)
 		{
 			MessageBuffer[i] = getchar();
 
@@ -97,7 +99,17 @@ void Client::Run()
 		BufferLen = i + 1;
 
 		// Before sending the message over, put it into a packet
-		Result = SendPacket(MessageBuffer);
+		PktContext->SendSocket = ConnectSocket;
+
+		const char* PacketId = (MessageBuffer[0] == '/') ? CMD_PACKET_ID : MSG_PACKET_ID;
+		strcpy_s(PktContext->PacketId, PacketId);
+
+		PktContext->Datas.clear();
+		PktContext->Datas.push_back(
+			PacketData{ "TXT", MessageBuffer, DataType::String }
+		);
+
+		Result = PktManager->SendPacket(PktContext);
 
 		if (Result == -1)
 		{
@@ -108,14 +120,27 @@ void Client::Run()
 
 			return;
 		}
+
+		if (IsDebugging)
+		{
+			printf("Bytes sent: %ld\n", Result);
+		}
 	}
 }
 
 void Client::Exit()
 {
-	// Close & cleanup
+	// Close an existing socket
 	closesocket(ConnectSocket);
+
+	// Terminate use of the Winsock 2 DLL (Ws2_32.dll)
 	WSACleanup();
+
+	// Delete the PktContext
+	if (PktContext)
+	{
+		delete PktContext;	PktContext = nullptr;
+	}
 }
 
 /// <summary>
@@ -170,50 +195,6 @@ void Client::DoRecv()
 	// Close the thread
 	Exit();
 	ExitProcess(0);
-}
-
-/// <summary>
-/// Function to send messages as packets over to the server.
-/// </summary>
-/// <returns>The total length of the packet. If any error, return -1.</returns>
-int Client::SendPacket(char MessageBuffer[])
-{
-	int Result{};
-
-	char DataBuffer[BUFSIZ]{};		// To be used for adding data
-	char PacketBuffer[BUFSIZ]{};	// To be used for encoding data into the packet
-
-	memset(DataBuffer, '\0', BUFSIZ);
-	memset(PacketBuffer, '\0', BUFSIZ);
-
-	// Add data to the packet
-	Result = PktManager->AddData(DataBuffer, "TXT", MessageBuffer);
-
-	if (Result == -1) return -1;
-
-	// Check if the text entered is a command or a normal message, use the
-	// PacketId to demarcate what it is for the server
-	const char* PacketId = (MessageBuffer[0] == '/') ? CMD_PACKET_ID : MSG_PACKET_ID;
-
-	// Encode the packet
-	Result = PktManager->EncodeData(
-		PacketBuffer, BUFSIZ, PacketId, DataBuffer, (int)strlen(DataBuffer)
-	);
-
-	if (Result == -1) return -1;
-
-	// Send the packet over to the server on the connected socket
-	int PacketBufferLength = (int)strlen(PacketBuffer);
-	Result = send(ConnectSocket, PacketBuffer, PacketBufferLength, 0);
-
-	if (Result == SOCKET_ERROR) return -1;
-
-	if (IsDebugging)
-	{
-		printf("Bytes sent: %ld\n", Result);
-	}
-
-	return PacketBufferLength;
 }
 
 void Client::PrintPrompt() const

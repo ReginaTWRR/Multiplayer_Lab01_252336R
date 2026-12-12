@@ -10,8 +10,6 @@
 using std::string;
 using std::vector;
 
-constexpr size_t MAX_PACKET_ID_SIZE = 6;
-
 constexpr const char* INF_PACKET_ID = "INF";
 constexpr const char* CMD_PACKET_ID = "CMD";
 constexpr const char* MSG_PACKET_ID = "MSG";

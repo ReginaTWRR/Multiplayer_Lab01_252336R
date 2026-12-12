@@ -303,22 +303,17 @@ DWORD WINAPI Server::RecvThread(void* arg)
 void Server::DoRecv(int SessionId)
 {
 	int RecvResult{};
-	char RecvBuffer[BUFSIZ]{};
 
 	SessionInfo* SessInfo = &SessionList[SessionId];
 	SOCKET SessionSocket = SessInfo->Socket;
 	char* SessionMessageBuffer = SessInfo->MessageBuffer;
 
-	char PacketId[MAX_PACKET_ID_SIZE]{};
-	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
-
-	char RawBuffer[BUFSIZ]{};
-	memset(RawBuffer, '\0', BUFSIZ);
-
-	PktContext->PacketBuffer = RecvBuffer;
-	PktContext->PacketId = PacketId;
-	PktContext->RawBuffer = RawBuffer;
 	PktContext->RecvSocket = SessionSocket;
+	memset(PktContext->RawBuffer, '\0', BUFSIZ);
+	memset(PktContext->PacketBuffer, '\0', BUFSIZ);
+	memset(PktContext->PacketId, '\0', MAX_PACKET_ID_SIZE);
+
+	char* RecvBuffer = PktContext->RawBuffer;
 
 	printf(
 		"New thread created for SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
@@ -333,7 +328,7 @@ void Server::DoRecv(int SessionId)
 
 		if (RecvResult > 0)
 		{
-			// Copy the RecvBuffer into Session Buffer
+			// Copy the RawBuffer into Session Buffer
 			EnterCriticalSection(&SessInfo->cs_SessionList);
 
 			memcpy(
@@ -360,7 +355,7 @@ void Server::DoRecv(int SessionId)
 			};
 
 			// The text is a command
-			if (strstr(PacketId, CMD_PACKET_ID))
+			if (strstr(PktContext->PacketId, CMD_PACKET_ID))
 			{
 				// Execute the command
 				Command* Cmd = CmdManager->CheckReceivedCommand(CltContext);
@@ -372,7 +367,7 @@ void Server::DoRecv(int SessionId)
 				}
 			}
 			// The text is a message
-			else if (strstr(PacketId, MSG_PACKET_ID))
+			else if (strstr(PktContext->PacketId, MSG_PACKET_ID))
 			{
 				// Broadcast the message to all clients
 				Result = MsgSender->SendBroadcast(CltContext);

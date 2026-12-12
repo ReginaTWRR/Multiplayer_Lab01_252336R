@@ -33,8 +33,6 @@ private:
 	static DWORD WINAPI RecvThread(void* arg);
 	void DoRecv();
 
-	int SendPacket(char MessageBuffer[]);
-
 	// Helper functions
 	void PrintPrompt() const;
 
@@ -43,11 +41,13 @@ private:
 	SOCKET		ConnectSocket = INVALID_SOCKET;		/// Socket to connect to server
 	HANDLE      hThread{};
 	DWORD       dwThreadID{};
-	char        MessageBuffer[DEFAULT_BUFLEN]{};	/// Buffer to recv from socket
+	char        MessageBuffer[BUFSIZ]{};	/// Buffer to recv from socket
 	int         BufferLen{};						/// Length of the message buffer
 
-	bool IsDebugging{ false };
+	PacketContext* PktContext{ nullptr };
 
 	PacketManager* PktManager{ nullptr };
 	ConsolePrinter* ConPrinter{ nullptr };
+
+	bool IsDebugging{ false };
 };
