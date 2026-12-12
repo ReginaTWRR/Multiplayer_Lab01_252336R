@@ -1,12 +1,17 @@
 #include "Client.h"
 
-Client::Client(PacketManager* PktManager, ConsolePrinter* ConPrinter)
-	: PktManager{ PktManager }, ConPrinter{ ConPrinter }
+bool Client::Init(PacketManager* PktManager, ConsolePrinter* ConPrinter)
 {
-}
+	// Initialise dependencies
+	if (!PktManager || !ConPrinter)
+	{
+		printf("Client: Failed to initialise dependencies.");
+		return false;
+	}
 
-bool Client::Init()
-{
+	this->PktManager = PktManager;
+	this->ConPrinter = ConPrinter;
+
 	// Return value for function result
 	int Result{};
 
@@ -92,22 +97,16 @@ void Client::Run()
 		BufferLen = i + 1;
 
 		// Before sending the message over, put it into a packet
+		Result = SendPacket(MessageBuffer);
 
-
-		// Send and receive the data on a connected socket
-		Result = send(ConnectSocket, MessageBuffer, BufferLen, 0);
-
-		if (Result == SOCKET_ERROR)
+		if (Result == -1)
 		{
 			printf("Send failed: %d\n", WSAGetLastError());
+
 			closesocket(ConnectSocket);
 			WSACleanup();
-			return;
-		}
 
-		if (IsDebugging)
-		{
-			printf("Bytes sent: %ld\n", Result);
+			return;
 		}
 	}
 }
@@ -173,7 +172,51 @@ void Client::DoRecv()
 	ExitProcess(0);
 }
 
-void Client::PrintPrompt()
+/// <summary>
+/// Function to send messages as packets over to the server.
+/// </summary>
+/// <returns>The total length of the packet. If any error, return -1.</returns>
+int Client::SendPacket(char MessageBuffer[])
+{
+	int Result{};
+
+	char DataBuffer[BUFSIZ];	// To be used for adding data
+	char PacketBuffer[BUFSIZ];	// To be used for encoding data into the packet
+
+	memset(DataBuffer, '\0', BUFSIZ);
+	memset(PacketBuffer, '\0', BUFSIZ);
+
+	// Add data to the packet
+	Result = PktManager->AddData(DataBuffer, "TXT", MessageBuffer);
+
+	if (Result == -1) return -1;
+
+	// Check if the text entered is a command or a normal message, use the
+	// PacketId to demarcate what it is for the server
+	const char* PacketId = MessageBuffer[0] == '/' ? CmdPacketId : MsgPacketId;
+
+	// Encode the packet
+	Result = PktManager->EncodeData(
+		PacketBuffer, BUFSIZ, PacketId, DataBuffer, (int)strlen(DataBuffer)
+	);
+
+	if (Result == -1) return -1;
+
+	// Send the packet over to the server on the connected socket
+	int PacketBufferLength = (int)strlen(PacketBuffer);
+	Result = send(ConnectSocket, PacketBuffer, PacketBufferLength, 0);
+
+	if (Result == SOCKET_ERROR) return -1;
+
+	if (IsDebugging)
+	{
+		printf("Bytes sent: %ld\n", Result);
+	}
+
+	return PacketBufferLength;
+}
+
+void Client::PrintPrompt() const
 {
 	if (IsDebugging)
 	{

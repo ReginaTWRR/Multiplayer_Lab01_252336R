@@ -22,10 +22,10 @@
 class Client final
 {
 public:
-	Client(PacketManager* PktManager, ConsolePrinter* ConPrinter);
+	Client() = default;
 	~Client() = default;
 
-	bool Init();
+	bool Init(PacketManager* PktManager, ConsolePrinter* ConPrinter);
 	void Run();
 	void Exit();
 
@@ -34,7 +34,8 @@ private:
 	void DoRecv();
 
 	// Helper functions
-	void PrintPrompt();
+	int SendPacket(char MessageBuffer[]);
+	void PrintPrompt() const;
 
 	WSADATA     WsaData{};							/// Variable to initialize Winsock
 	sockaddr_in ServerAddress{};					/// Socket address to connect to server
@@ -44,7 +45,7 @@ private:
 	char        MessageBuffer[DEFAULT_BUFLEN]{};	/// Buffer to recv from socket
 	int         BufferLen{};						/// Length of the message buffer
 
-	bool IsDebugging{ true };
+	bool IsDebugging{ false };
 
 	PacketManager* PktManager{ nullptr };
 	ConsolePrinter* ConPrinter{ nullptr };

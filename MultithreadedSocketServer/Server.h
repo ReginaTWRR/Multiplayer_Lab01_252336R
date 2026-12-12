@@ -10,6 +10,7 @@
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
+#include "PacketManager.h"
 #include "MessageSender.h"
 #include "CommandManager.h"
 
@@ -22,13 +23,17 @@ public:
 	Server() = default;
 	~Server() = default;
 
-	bool Init(MessageSender* MsgSender, CommandManager* CmdManager);
+	bool Init(
+		PacketManager* PktManager,
+		MessageSender* MsgSender,
+		CommandManager* CmdManager
+	);
 	void Run();
 	void Exit() const;
 
 	bool RequestCloseClient(ClientContext* Ctx);
 
-	int IsSocketConnected(SOCKET Socket);
+	int IsSocketConnected(SOCKET Socket) const;
 
 private:
 	int AddNewSession(SOCKET NewSocket);
@@ -37,6 +42,8 @@ private:
 	static DWORD WINAPI RecvThread(void* arg);
 	void DoRecv(int SessionID);
 
+	// Helper functions
+	int RecvPacket(int SessionId, char MessageBuffer[]);
 	void ReportBytesBufferReceived(int MessageSize, char MessageBuffer[]);
 
 	WSADATA     WsaData{};						/// Declare some variables
@@ -48,6 +55,7 @@ private:
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
 
+	PacketManager* PktManager{ nullptr };
 	MessageSender* MsgSender{ nullptr };
 	CommandManager* CmdManager{ nullptr };
 };

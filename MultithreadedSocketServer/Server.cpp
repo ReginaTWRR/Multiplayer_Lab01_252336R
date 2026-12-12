@@ -1,14 +1,19 @@
 #include "Server.h"
 
-bool Server::Init(MessageSender* MsgSender, CommandManager* CmdManager)
+bool Server::Init(
+	PacketManager* PktManager,
+	MessageSender* MsgSender,
+	CommandManager* CmdManager
+)
 {
 	// Initialise dependencies
-	if (!MsgSender || !CmdManager)
+	if (!PktManager || !MsgSender || !CmdManager)
 	{
 		printf("Server: Failed to initialise dependencies.");
 		return false;
 	}
 
+	this->PktManager = PktManager;
 	this->MsgSender = MsgSender;
 	this->CmdManager = CmdManager;
 
@@ -209,7 +214,7 @@ bool Server::RequestCloseClient(ClientContext* Ctx)
 	return true;
 }
 
-int Server::IsSocketConnected(SOCKET Socket)
+int Server::IsSocketConnected(SOCKET Socket) const
 {
 	if (Socket == INVALID_SOCKET) return -1;
 
@@ -334,7 +339,14 @@ void Server::DoRecv(int SessionId)
 			
 			ReportBytesBufferReceived(RecvResult, RecvBuffer);
 
-			// TODO: Process the packet
+			// Process the packet received from the client
+			RecvResult = RecvPacket(SessionId, RecvBuffer);
+
+			if (RecvResult == -1)
+			{
+				printf("Recv failed: %d\n", WSAGetLastError());
+				break;
+			}
 		}
 		else if (RecvResult == 0)
 		{
@@ -346,37 +358,71 @@ void Server::DoRecv(int SessionId)
 			printf("Recv failed: %d\n", WSAGetLastError());
 			break;
 		}
-
-		// Check if we received a command from the client
-		ClientContext* Ctx = new ClientContext{
-			SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
-		};
-		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
-
-		if (Cmd != nullptr)
-		{
-			Cmd->Execute(Ctx);
-
-			delete Ctx;
-			Ctx = nullptr;
-		}
-		else
-		{
-			// This is just a normal message. Broadcast it to all clients
-			ClientContext* Ctx = new ClientContext{
-				SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
-			};
-
-			if (!MsgSender->SendBroadcast(Ctx))
-			{
-				printf("Send failed: %d\n", WSAGetLastError());
-				break;
-			}
-		}
 	}
 
 	// Close the session
 	CloseSession(SessionId);
+}
+
+/// <summary>
+/// Function to the recv the packet sent over from the client.
+/// </summary>
+/// <returns> The total length of the data. If any error, return -1.</returns>
+int Server::RecvPacket(int SessionId, char MessageBuffer[])
+{
+	int Result{};
+
+	char PacketId[BUFSIZ]{}, PacketData[BUFSIZ]{};
+	int PacketIdLength{}, PacketDataLength{};
+
+	memset(PacketId, '\0', BUFSIZ);
+	memset(PacketData, '\0', BUFSIZ);
+
+	// Check if the text received is a command or a normal message, the PacketId
+	// has been demarcated accordingly by the client
+	Result = PktManager->DecodeData(
+		MessageBuffer, PacketId, PacketIdLength, PacketData, PacketDataLength
+	);
+
+	if (Result == -1) return -1;
+
+	// Create the client context to be used
+	ClientContext* Ctx = new ClientContext{
+		SessionList, SessionId, PacketData, strlen(PacketData)
+	};
+
+	// The text is a command
+	if (strstr(PacketId, CmdPacketId))
+	{
+		// Execute the command
+		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
+
+		if (Cmd != nullptr)
+		{
+			if (!Cmd->Execute(Ctx)) return -1;
+		}
+	}
+	// The text is a message
+	else if (strstr(PacketId, MsgPacketId))
+	{
+		// Broadcast the message to all client
+		if (!MsgSender->SendBroadcast(Ctx))
+		{
+			printf("Send failed: %d\n", WSAGetLastError());
+			return -1;
+		}
+	}
+	// The text is not a packet type that the server recognises
+	else
+	{
+		return -1;
+	}
+
+	// Delete the client context that we created earlier
+	delete Ctx;
+	Ctx = nullptr;
+
+	return PacketDataLength;
 }
 
 void Server::ReportBytesBufferReceived(int MessageSize, char MessageBuffer[])

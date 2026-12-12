@@ -11,10 +11,12 @@ using namespace std;
 int main(void)
 {
     Server* Svr = new Server{};
+
+    PacketManager* PktManager = new PacketManager{};
     MessageSender* MsgSender = new MessageSender{ Svr };
     CommandManager* CmdManager = new CommandManager{ Svr, MsgSender };
 
-    if (Svr->Init(MsgSender, CmdManager))
+    if (Svr->Init(PktManager, MsgSender, CmdManager))
     {
         Svr->Run();
     }

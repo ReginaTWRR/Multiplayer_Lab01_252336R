@@ -5,6 +5,9 @@
 #include <string>
 using std::string;
 
+constexpr const char* CmdPacketId = "CMD";
+constexpr const char* MsgPacketId = "MSG";
+
 class PacketManager
 {
 public:

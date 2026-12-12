@@ -5,11 +5,12 @@
 
 int main(void)
 {
+    Client* Clt = new Client{};
+
     PacketManager* PktManager = new PacketManager{};
     ConsolePrinter* ConPrinter = new ConsolePrinter{};
-    Client* Clt = new Client{ PktManager, ConPrinter };
 
-    if (Clt->Init())
+    if (Clt->Init(PktManager, ConPrinter))
     {
         Clt->Run();
     }
