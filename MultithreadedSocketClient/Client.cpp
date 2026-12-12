@@ -91,6 +91,9 @@ void Client::Run()
 		MessageBuffer[i] = '\0';	// In case '\n' is not encountered in the loop
 		BufferLen = i + 1;
 
+		// Before sending the message over, put it into a packet
+
+
 		// Send and receive the data on a connected socket
 		Result = send(ConnectSocket, MessageBuffer, BufferLen, 0);
 

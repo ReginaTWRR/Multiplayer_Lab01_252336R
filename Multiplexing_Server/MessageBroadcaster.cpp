@@ -13,7 +13,7 @@ void MessageBroadcaster::SendInitiationMessages(
 
 	// Loop through the clients
 	// Start from 1 because 0 is the server's socket
-	for (int i = 1; i < ReadFds.fd_count; ++i)
+	for (u_int i = 1; i < ReadFds.fd_count; ++i)
 	{
 		SOCKET CurrentSocket = ReadFds.fd_array[i];
 
@@ -35,10 +35,10 @@ void MessageBroadcaster::SendInitiationMessages(
 		);
 
 		// Send info message to the client
-		send(ClientSocket, InfoMessage, strlen(InfoMessage), 0);
+		send(ClientSocket, InfoMessage, (int)strlen(InfoMessage), 0);
 
 		// Send notice message to all other clients
-		send(CurrentSocket, NoticeMessage, strlen(NoticeMessage), 0);
+		send(CurrentSocket, NoticeMessage, (int)strlen(NoticeMessage), 0);
 	}
 }
 
@@ -47,7 +47,7 @@ void MessageBroadcaster::SendToAll(
 )
 {
 	// Loop through the entire array and send the message to all clients
-	for (int i = 1; i < ReadFds.fd_count; ++i)
+	for (u_int i = 1; i < ReadFds.fd_count; ++i)
 	{
 		send(ReadFds.fd_array[i], Message, MessageLength, 0);
 	}
@@ -80,7 +80,7 @@ void MessageBroadcaster::WhisperToOne(
 	// Check if the MsgIdx is valid
 	if (MsgIdx >= RawMessageLength || RawMessage[MsgIdx] != ' ')
 	{
-		send(ClientSocket, FailMessage, strlen(FailMessage), 0);
+		send(ClientSocket, FailMessage, (int)strlen(FailMessage), 0);
 		return;
 	}
 
@@ -90,7 +90,7 @@ void MessageBroadcaster::WhisperToOne(
 
 	if (TargetSocket == -1)
 	{
-		send(ClientSocket, FailMessage, strlen(FailMessage), 0);
+		send(ClientSocket, FailMessage, (int)strlen(FailMessage), 0);
 		return;
 	}
 
@@ -101,7 +101,7 @@ void MessageBroadcaster::WhisperToOne(
 		ClientSocket, &RawMessage[MsgIdx + 1]
 	);
 
-	send(TargetSocket, WhisperMessage, strlen(WhisperMessage), 0);
+	send(TargetSocket, WhisperMessage, (int)strlen(WhisperMessage), 0);
 
 	// Send the success message back to the client
 	sprintf_s(
@@ -110,7 +110,7 @@ void MessageBroadcaster::WhisperToOne(
 		TargetSocket
 	);
 
-	send(ClientSocket, SuccessMessage, strlen(SuccessMessage), 0);
+	send(ClientSocket, SuccessMessage, (int)strlen(SuccessMessage), 0);
 }
 
 void MessageBroadcaster::SendWelcomeMessage(SOCKET ClientSocket)
@@ -123,5 +123,5 @@ void MessageBroadcaster::SendWelcomeMessage(SOCKET ClientSocket)
 		ClientSocket
 	);
 
-	send(ClientSocket, WelcomeMessage, strlen(WelcomeMessage), 0);
+	send(ClientSocket, WelcomeMessage, (int)strlen(WelcomeMessage), 0);
 }

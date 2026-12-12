@@ -160,7 +160,7 @@ void MultiplexingServer::Exit()
 SOCKET MultiplexingServer::FindSocketWithSessionID(char SessionID[])
 {
 	// Find the target socket
-	for (int i = 1; i < ReadFds.fd_count; ++i)
+	for (u_int i = 1; i < ReadFds.fd_count; ++i)
 	{
 		SOCKET CurrentSocket = ReadFds.fd_array[i];
 

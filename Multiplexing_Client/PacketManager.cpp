@@ -70,7 +70,7 @@ int PacketManager::ParserData(const char Packet[], const char DataName[])
 {
 	char Value[2]{};
 
-	int PacketLength = strlen(Packet);
+	int PacketLength = (int)strlen(Packet);
 
 	for (int i = 0; i < PacketLength - 2; ++i)
 	{

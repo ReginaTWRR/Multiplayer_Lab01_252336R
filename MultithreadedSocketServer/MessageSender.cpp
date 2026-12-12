@@ -257,7 +257,7 @@ int MessageSender::SendInfoNotice(
 bool MessageSender::ParseWhisperCommand(const string& Buffer, WhisperParts& Parts)
 {
     // Get past the command trigger, i.e. /w or /whisper
-    int BufferLength = Buffer.size();
+    int BufferLength = (int)Buffer.size();
     int ParseIndex{ 0 };
 
     for (int i = 0; i < BufferLength; ++i)

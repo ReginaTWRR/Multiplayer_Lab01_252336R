@@ -87,7 +87,7 @@ void ConnectionManager::RunConnection(SOCKET& ConnectedSocket)
             if (!strcmp(MessageBuffer, "<MSG \"HELLO WORLD!\">"))
             {
                 strcpy_s(MessageBuffer, "<RTN OK>");
-                Result = strlen(MessageBuffer);
+                Result = (int)strlen(MessageBuffer);
 
                 printf("HELLO WORLD!");
             }
@@ -96,7 +96,7 @@ void ConnectionManager::RunConnection(SOCKET& ConnectedSocket)
                 printf(MessageBuffer);
 
                 strcpy_s(MessageBuffer, "<RTN PRINT OK>");
-                Result = strlen(MessageBuffer);
+                Result = (int)strlen(MessageBuffer);
             }
 
             /// Echo same message to client
@@ -117,7 +117,7 @@ void ConnectionManager::CloseConnection(SOCKET& ConnectedSocket)
 
 bool ConnectionManager::SendAMessage(const SOCKET& destination, const std::string& message)
 {
-    int messageLength = message.length();
+    int messageLength = (int)message.length();
 
     Result = send(destination, message.c_str(), messageLength, 0);
 
