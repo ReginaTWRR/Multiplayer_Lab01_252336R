@@ -1,15 +1,18 @@
 #include "Server.h"
 
-bool Server::Init(PacketCommunicator* PktCommunicator, MessageSender* MsgSender)
+bool Server::Init(
+	PacketManager* PktManager, CommandManager* CmdManager, MessageSender* MsgSender
+)
 {
 	// Initialise dependencies
-	if (!PktCommunicator || !MsgSender)
+	if (!PktManager || !CmdManager || !MsgSender)
 	{
 		printf("Server: Failed to initialise dependencies.");
 		return false;
 	}
 
-	this->PktCommunicator = PktCommunicator;
+	this->PktManager = PktManager;
+	this->CmdManager = CmdManager;
 	this->MsgSender = MsgSender;
 
 	// Used to return function results
@@ -86,6 +89,8 @@ bool Server::Init(PacketCommunicator* PktCommunicator, MessageSender* MsgSender)
 	}
 
 	printf("Listening on socket...\n");
+
+	PktContext = new PacketContext{};
 
 	return true;
 }
@@ -172,13 +177,19 @@ void Server::Run()
 	} while (1);
 }
 
-void Server::Exit() const
+void Server::Exit()
 {
 	// Close an existing socket
 	closesocket(ListenSocket);
 
 	// Terminate use of the Winsock 2 DLL (Ws2_32.dll)
 	WSACleanup();
+
+	// Delete the PktContext
+	if (PktContext)
+	{
+		delete PktContext;	PktContext = nullptr;
+	}
 }
 
 bool Server::RequestCloseClient(ClientContext* Ctx)
@@ -292,11 +303,22 @@ DWORD WINAPI Server::RecvThread(void* arg)
 void Server::DoRecv(int SessionId)
 {
 	int RecvResult{};
-	char RecvBuffer[DEFAULT_BUFLEN]{};
+	char RecvBuffer[BUFSIZ]{};
 
 	SessionInfo* SessInfo = &SessionList[SessionId];
 	SOCKET SessionSocket = SessInfo->Socket;
 	char* SessionMessageBuffer = SessInfo->MessageBuffer;
+
+	char PacketId[MAX_PACKET_ID_SIZE]{};
+	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
+
+	char RawBuffer[BUFSIZ]{};
+	memset(RawBuffer, '\0', BUFSIZ);
+
+	PktContext->PacketBuffer = RecvBuffer;
+	PktContext->PacketId = PacketId;
+	PktContext->RawBuffer = RawBuffer;
+	PktContext->RecvSocket = SessionSocket;
 
 	printf(
 		"New thread created for SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
@@ -306,9 +328,8 @@ void Server::DoRecv(int SessionId)
 	while (1)
 	{
 		// Receive and echo the message until the peer closes the connection
-		RecvResult = recv(
-			SessionSocket, RecvBuffer, DEFAULT_BUFLEN, 0
-		);
+		// Process the packet received from the client
+		RecvResult = PktManager->RecvPacket(PktContext);
 
 		if (RecvResult > 0)
 		{
@@ -331,15 +352,43 @@ void Server::DoRecv(int SessionId)
 			
 			ReportBytesBufferReceived(RecvResult, RecvBuffer);
 
-			// Process the packet received from the client
-			ClientContext* Ctx = new ClientContext{
+			// Check if the raw buffer received is a command or a normal message
+			bool Result{};
+
+			ClientContext* CltContext = new ClientContext{
 				SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
 			};
 
-			RecvResult = PktCommunicator->RecvPacket(Ctx);
+			// The text is a command
+			if (strstr(PacketId, CMD_PACKET_ID))
+			{
+				// Execute the command
+				Command* Cmd = CmdManager->CheckReceivedCommand(CltContext);
 
-			delete Ctx;
-			Ctx = nullptr;
+				if (Cmd)
+				{
+					Result = Cmd->Execute(CltContext);
+					if (!Result) break;
+				}
+			}
+			// The text is a message
+			else if (strstr(PacketId, MSG_PACKET_ID))
+			{
+				// Broadcast the message to all clients
+				Result = MsgSender->SendBroadcast(CltContext);
+				if (!Result)
+				{
+					printf("Send failed: %d\n", WSAGetLastError());
+					break;
+				}
+			}
+			// The text is not a packet type that the server recognises
+			else
+			{
+				break;
+			}
+
+			delete CltContext;	CltContext = nullptr;
 
 			if (RecvResult == -1)
 			{

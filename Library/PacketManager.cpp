@@ -9,7 +9,7 @@ int PacketManager::SendPacket(PacketContext* Ctx)
 	int Result{};
 
 	if (
-		!Ctx->Datas || !Ctx->PacketBuffer || !Ctx->PacketId ||
+		!Ctx->PacketBuffer || !Ctx->PacketId ||
 		Ctx->SendSocket == INVALID_SOCKET
 	) return -1;
 
@@ -44,11 +44,11 @@ int PacketManager::RecvPacket(PacketContext* Ctx)
 	int RecvResult{}, PcktResult{};
 
 	if (
-		!Ctx->PacketBuffer || !Ctx->PacketId || !Ctx->RawBuffer || !Ctx->Datas ||
+		!Ctx->PacketBuffer || !Ctx->PacketId || !Ctx->RawBuffer ||
 		Ctx->RecvSocket == INVALID_SOCKET
 	) return -1;
 
-	RecvResult = recv(Ctx->RecvSocket, Ctx->PacketBuffer, DEFAULT_BUFLEN, 0);
+	RecvResult = recv(Ctx->RecvSocket, Ctx->PacketBuffer, BUFSIZ, 0);
 	if (RecvResult <= 0) return RecvResult;
 
 	int PacketIdLength{}, PacketDataLength{};
@@ -128,15 +128,15 @@ int PacketManager::AddData(char Buffer[], const char DataName[], const char Valu
 /// <param name="Datas">(in): The vector of PacketData that we want to add.</param>
 /// <returns>The length of the buffer after data has been added.
 /// If any error, the function will return -1.</returns>
-int PacketManager::AddData(char Buffer[], const vector<PacketData>* Datas)
+int PacketManager::AddData(char Buffer[], const vector<PacketData>& Datas)
 {
 	int Result{};
 
-	if (!Datas || Datas->empty()) return -1;
+	if (Datas.empty()) return -1;
 
 	// Loop through the vector and add the data into the buffer according to the
 	// data type specified.
-	for (const PacketData& Data : *Datas)
+	for (const PacketData& Data : Datas)
 	{
 		if (Data.Type == DataType::String)
 		{
@@ -206,8 +206,10 @@ int PacketManager::ParseData(
 /// <param name="Buffer">(in): The data buffer returned after decoding.</param>
 /// <param name="Datas">(out): The vector of PacketData to return accordingly.</param>
 /// <returns>The total length of the buffer. If any error, return -1.</returns>
-int PacketManager::ParseData(char Buffer[], vector<PacketData>* Datas)
+int PacketManager::ParseData(char Buffer[], vector<PacketData>& Datas)
 {
+	int Result{};
+
 	if (Buffer[0] == '<' || Buffer[0] == ' ') return -1;
 
 	const char* Pos = Buffer;
@@ -216,7 +218,7 @@ int PacketManager::ParseData(char Buffer[], vector<PacketData>* Datas)
 	DataType DataType{};
 
 	// Check that we have not reached the end of the data
-	while (*Pos != '>')
+	while (*Pos != '\0')
 	{
 		// Copy up to the equal sign
 		while (*Pos != '=' && *Pos != '\0')
@@ -227,11 +229,12 @@ int PacketManager::ParseData(char Buffer[], vector<PacketData>* Datas)
 		// Skip the equal sign
 		++Pos;
 
-		// Get the data value using the name that we copied
-		GetData(Pos, DataName.c_str(), DataString, DataType);
+		// Get the data value
+		Result = GetData(Pos, DataString, DataType);
+		if (Result == -1) return -1;
 
 		// Push our values into the Datas vector
-		Datas->push_back(PacketData{ DataName.c_str(), DataString.c_str(), DataType });
+		Datas.push_back(PacketData{ DataName.c_str(), DataString.c_str(), DataType });
 	}
 
 	return (int)strlen(Buffer);
@@ -419,9 +422,18 @@ int PacketManager::GetData(
 		Pos += NameLen;	// Partial match: Keep searching
 	}
 
-	if (Pos == NULL) return 0;	// DataName is not in the packet
+	if (Pos == NULL) return -1;	// DataName is not in the packet
 
 	Pos += NameLen + 1;	// Skip "NAME=", want to access the actual value now
+
+	return GetData(Packet, DataString, DataType);
+}
+
+int PacketManager::GetData(
+	const char Packet[], string& DataString, DataType& DataType
+)
+{
+	const char* Pos = Packet;
 
 	// Quoted string: Copy up to the closing quote, spaces included.
 	if (*Pos == '"')
@@ -446,5 +458,5 @@ int PacketManager::GetData(
 		DataType = DataType::Number;
 	}
 
-	return atoi(DataString.c_str());	// Return the value pair that we found
+	return atoi(DataString.c_str());	// Return the value pair that we parsed
 }

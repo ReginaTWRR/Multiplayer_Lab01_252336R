@@ -135,7 +135,6 @@
     <ClCompile Include="CommandManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MessageSender.cpp" />
-    <ClCompile Include="PacketCommunicator.cpp" />
     <ClCompile Include="Server.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -143,7 +142,6 @@
     <ClInclude Include="Command.h" />
     <ClInclude Include="CommandManager.h" />
     <ClInclude Include="MessageSender.h" />
-    <ClInclude Include="PacketCommunicator.h" />
     <ClInclude Include="Server.h" />
     <ClInclude Include="SessionInfo.h" />
   </ItemGroup>

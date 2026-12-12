@@ -13,16 +13,14 @@ int main(void)
     Server* Svr = new Server{};
 
     PacketManager* PktManager = new PacketManager{};
-    PacketCommunicator* PktCommunicator = new PacketCommunicator{};
     CommandManager* CmdManager = new CommandManager{};
     MessageSender* MsgSender = new MessageSender{};
 
     bool ShouldInitServer =
-        PktCommunicator->Init(PktManager, CmdManager, MsgSender) &&
         CmdManager->Init(Svr, MsgSender) &&
-        MsgSender->Init(Svr, PktCommunicator);
+        MsgSender->Init(Svr);
 
-    if (ShouldInitServer && Svr->Init(PktCommunicator, MsgSender))
+    if (ShouldInitServer && Svr->Init(PktManager, CmdManager, MsgSender))
     {
         Svr->Run();
     }
@@ -31,7 +29,6 @@ int main(void)
 
     delete MsgSender;       MsgSender = nullptr;
     delete CmdManager;      CmdManager = nullptr;
-    delete PktCommunicator; PktCommunicator = nullptr;
     delete Svr;             Svr = nullptr;
 
     return 0;

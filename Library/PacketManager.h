@@ -10,7 +10,7 @@
 using std::string;
 using std::vector;
 
-constexpr const int DEFAULT_BUFLEN = 8192;
+constexpr size_t MAX_PACKET_ID_SIZE = 6;
 
 constexpr const char* INF_PACKET_ID = "INF";
 constexpr const char* CMD_PACKET_ID = "CMD";
@@ -27,14 +27,14 @@ public:
 
 	int AddData(char Buffer[], const char DataName[], const int Value);
 	int AddData(char Buffer[], const char DataName[], const char Value[]);
-	int AddData(char Buffer[], const vector<PacketData>* Datas);
+	int AddData(char Buffer[], const vector<PacketData>& Datas);
 
 	int ParseData(const char Packet[], const char DataName[]);
 	int ParseData(
 		const char Packet[], const char DataName[],
 		char ReturnData[], int& ReturnSize, DataType& ReturnDataType
 	);
-	int ParseData(char Buffer[], vector<PacketData>* Datas);
+	int ParseData(char Buffer[], vector<PacketData>& Datas);
 
 	int EncodeData(
 		char Packet[],
@@ -54,4 +54,5 @@ private:
 		const char Packet[],
 		const char DataName[], string& DataString, DataType& DataType
 	);
+	int GetData(const char Packet[], string& DataString, DataType& DataType);
 };

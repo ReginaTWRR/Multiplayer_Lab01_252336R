@@ -10,7 +10,8 @@
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
-#include "PacketCommunicator.h"
+#include "PacketManager.h"
+#include "CommandManager.h"
 #include "MessageSender.h"
 
 #define DEFAULT_PORT      7890
@@ -22,9 +23,13 @@ public:
 	Server() = default;
 	~Server() = default;
 
-	bool Init(PacketCommunicator* PktCommunicator, MessageSender* MsgSender);
+	bool Init(
+		PacketManager* PktManager,
+		CommandManager* CmdManager,
+		MessageSender* MsgSender
+	);
 	void Run();
-	void Exit() const;
+	void Exit();
 
 	bool RequestCloseClient(ClientContext* Ctx);
 
@@ -49,7 +54,10 @@ private:
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
 
-	PacketCommunicator* PktCommunicator{ nullptr };
+	PacketContext* PktContext{ nullptr };
+
+	PacketManager* PktManager{ nullptr };
+	CommandManager* CmdManager{ nullptr };
 	MessageSender* MsgSender{ nullptr };
 };
 

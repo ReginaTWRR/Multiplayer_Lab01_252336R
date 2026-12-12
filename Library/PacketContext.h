@@ -40,16 +40,5 @@ struct PacketContext
 
 	char* PacketId{ nullptr };
 
-	vector<PacketData>* Datas{ nullptr };
-
-	PacketContext(
-		SOCKET SendSocket, SOCKET RecvSocket,
-		char* RawBuffer, char* PacketBuffer,
-		char* PacketId, vector<PacketData>* Datas
-	)
-		: SendSocket{ SendSocket }, RecvSocket{ RecvSocket }
-		, RawBuffer{ RawBuffer }, PacketBuffer{ PacketBuffer }
-		, PacketId{ PacketId }, Datas{ Datas }
-	{
-	}
+	vector<PacketData> Datas{};
 };
