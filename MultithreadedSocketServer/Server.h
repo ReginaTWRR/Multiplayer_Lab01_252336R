@@ -10,9 +10,8 @@
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
-#include "PacketManager.h"
+#include "PacketCommunicator.h"
 #include "MessageSender.h"
-#include "CommandManager.h"
 
 #define DEFAULT_PORT      7890
 #define MAX_SESSION_LIMIT 100
@@ -23,11 +22,7 @@ public:
 	Server() = default;
 	~Server() = default;
 
-	bool Init(
-		PacketManager* PktManager,
-		MessageSender* MsgSender,
-		CommandManager* CmdManager
-	);
+	bool Init(PacketCommunicator* PktCommunicator, MessageSender* MsgSender);
 	void Run();
 	void Exit() const;
 
@@ -43,7 +38,6 @@ private:
 	void DoRecv(int SessionID);
 
 	// Helper functions
-	int RecvPacket(int SessionId, char MessageBuffer[]);
 	void ReportBytesBufferReceived(int MessageSize, char MessageBuffer[]);
 
 	WSADATA     WsaData{};						/// Declare some variables
@@ -55,9 +49,8 @@ private:
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
 
-	PacketManager* PktManager{ nullptr };
+	PacketCommunicator* PktCommunicator{ nullptr };
 	MessageSender* MsgSender{ nullptr };
-	CommandManager* CmdManager{ nullptr };
 };
 
 // Need to have this struct to pass information into the RecvThread() function

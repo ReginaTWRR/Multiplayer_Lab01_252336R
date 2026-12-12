@@ -1,14 +1,21 @@
 #include "CommandManager.h"
 #include "Server.h"
 
-CommandManager::CommandManager(Server* Svr, MessageSender* MsgSender)
-	: Svr{ Svr }, MsgSender{ MsgSender }
+bool CommandManager::Init(Server* Svr, MessageSender* MsgSender)
 {
-}
+	// Initialise dependencies
+	if (!Svr || !MsgSender)
+	{
+		printf("CommandManager: Failed to initialise dependencies.");
+		return false;
+	}
 
-void CommandManager::Init()
-{
+	this->Svr = Svr;
+	this->MsgSender = MsgSender;
+
 	DefineCommands();
+
+	return true;
 }
 
 void CommandManager::DefineCommands()

@@ -24,8 +24,10 @@ class Server;
 class MessageSender final
 {
 public:
-	MessageSender(Server* Svr);
+    MessageSender() = default;
 	~MessageSender() = default;
+
+    bool Init(Server* Svr);
 
 	int SendInitiation(SessionInfo SessionList[], SOCKET ClientSocket);
 

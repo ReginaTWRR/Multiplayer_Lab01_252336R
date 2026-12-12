@@ -9,10 +9,10 @@ class Server;
 class CommandManager final
 {
 public:
-	CommandManager(Server* Svr, MessageSender* MsgSender);
+	CommandManager() = default;
 	~CommandManager() = default;
 
-	void Init();
+	bool Init(Server* Svr, MessageSender* MsgSender);
 	Command* CheckReceivedCommand(ClientContext* Ctx);
 
 private:

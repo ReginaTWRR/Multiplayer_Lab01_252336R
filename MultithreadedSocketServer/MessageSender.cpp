@@ -1,9 +1,18 @@
 #include "MessageSender.h"
 #include "Server.h"
 
-MessageSender::MessageSender(Server* Svr)
-    : Svr{ Svr }
+bool MessageSender::Init(Server* Svr)
 {
+    // Initialise dependencies
+    if (!Svr)
+    {
+        printf("MessageSender: Failed to initialise dependencies.");
+        return false;
+    }
+
+    this->Svr = Svr;
+
+    return true;
 }
 
 int MessageSender::SendInitiation(

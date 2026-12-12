@@ -33,8 +33,9 @@ private:
 	static DWORD WINAPI RecvThread(void* arg);
 	void DoRecv();
 
-	// Helper functions
 	int SendPacket(char MessageBuffer[]);
+
+	// Helper functions
 	void PrintPrompt() const;
 
 	WSADATA     WsaData{};							/// Variable to initialize Winsock

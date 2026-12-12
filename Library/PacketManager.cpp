@@ -127,7 +127,10 @@ int PacketManager::EncodeData(
 		PacketId, PacketDataLength, PacketDataLength, PacketData
 	);
 
-	printf("Encoded message: %s\n", Packet);
+	if (IsDebugging)
+	{
+		printf("Encoded message: %s\n", Packet);
+	}
 
 	return Total;	// Total packet length
 }
@@ -186,10 +189,13 @@ int PacketManager::DecodeData(
 	PacketIdLength = IdLength;
 	PacketDataLength = DataLength;
 
-	printf(
-		"Decoded message: %s Data: %s Length: %d\n",
-		PacketId, PacketData, PacketDataLength
-	);
+	if (IsDebugging)
+	{
+		printf(
+			"Decoded message: %s Data: %s Length: %d\n",
+			PacketId, PacketData, PacketDataLength
+		);
+	}
 
 	return DataLength;
 }

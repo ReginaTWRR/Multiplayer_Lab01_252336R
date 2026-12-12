@@ -38,4 +38,6 @@ public:
 
 private:
 	int GetData(const char Packet[], const char DataName[], string& DataString);
+
+	bool IsDebugging{ false };
 };
