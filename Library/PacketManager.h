@@ -32,9 +32,9 @@ public:
 	int ParseData(const char Packet[], const char DataName[]);
 	int ParseData(
 		const char Packet[], const char DataName[],
-		char ReturnData[], int& ReturnSize
+		char ReturnData[], int& ReturnSize, DataType& ReturnDataType
 	);
-	int ParseData(char Buffer[], const vector<PacketData>* Datas);
+	int ParseData(char Buffer[], vector<PacketData>* Datas);
 
 	int EncodeData(
 		char Packet[],
@@ -50,5 +50,8 @@ public:
 	void TestInput();
 
 private:
-	int GetData(const char Packet[], const char DataName[], string& DataString);
+	int GetData(
+		const char Packet[],
+		const char DataName[], string& DataString, DataType& DataType
+	);
 };

@@ -20,7 +20,7 @@ int main(void)
     bool ShouldInitServer =
         PktCommunicator->Init(PktManager, CmdManager, MsgSender) &&
         CmdManager->Init(Svr, MsgSender) &&
-        MsgSender->Init(Svr);
+        MsgSender->Init(Svr, PktCommunicator);
 
     if (ShouldInitServer && Svr->Init(PktCommunicator, MsgSender))
     {

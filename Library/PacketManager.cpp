@@ -43,8 +43,12 @@ int PacketManager::RecvPacket(PacketContext* Ctx)
 {
 	int RecvResult{}, PcktResult{};
 
-	RecvResult = recv(Ctx->RecvSocket, Ctx->PacketBuffer, DEFAULT_BUFLEN, 0);
+	if (
+		!Ctx->PacketBuffer || !Ctx->PacketId || !Ctx->RawBuffer || !Ctx->Datas ||
+		Ctx->RecvSocket == INVALID_SOCKET
+	) return -1;
 
+	RecvResult = recv(Ctx->RecvSocket, Ctx->PacketBuffer, DEFAULT_BUFLEN, 0);
 	if (RecvResult <= 0) return RecvResult;
 
 	int PacketIdLength{}, PacketDataLength{};
@@ -53,6 +57,10 @@ int PacketManager::RecvPacket(PacketContext* Ctx)
 	PcktResult = DecodeData(
 		Ctx->PacketBuffer, Ctx->PacketId, PacketIdLength, Ctx->RawBuffer, PacketDataLength
 	);
+	if (PcktResult == -1) return -1;
+
+	// Parse data from the packet
+	PcktResult = ParseData(Ctx->RawBuffer, Ctx->Datas);
 	if (PcktResult == -1) return -1;
 
 	return RecvResult;
@@ -150,7 +158,9 @@ int PacketManager::AddData(char Buffer[], const vector<PacketData>* Datas)
 int PacketManager::ParseData(const char Packet[], const char DataName[])
 {
 	string DataString{};
-	return GetData(Packet, DataName, DataString);
+	DataType DataType{};
+
+	return GetData(Packet, DataName, DataString, DataType);
 }
 
 /// <summary>
@@ -164,11 +174,12 @@ int PacketManager::ParseData(const char Packet[], const char DataName[])
 /// comes back as the string length of ReturnData.</param>
 /// <returns>If the packet doesn't have the data value of DataName, return 0.</returns>
 int PacketManager::ParseData(
-	const char Packet[], const char DataName[], char ReturnData[], int& ReturnSize
+	const char Packet[], const char DataName[],
+	char ReturnData[], int& ReturnSize, DataType& ReturnDataType
 )
 {
 	string DataString{};
-	GetData(Packet, DataName, DataString);
+	GetData(Packet, DataName, DataString, ReturnDataType);
 
 	// Do some validations and formatting
 	if (DataString.empty() || (int)DataString.size() >= ReturnSize)	// Not found, or won't fit
@@ -195,9 +206,35 @@ int PacketManager::ParseData(
 /// <param name="Buffer">(in): The data buffer returned after decoding.</param>
 /// <param name="Datas">(out): The vector of PacketData to return accordingly.</param>
 /// <returns>The total length of the buffer. If any error, return -1.</returns>
-int PacketManager::ParseData(char Buffer[], const vector<PacketData>* Datas)
+int PacketManager::ParseData(char Buffer[], vector<PacketData>* Datas)
 {
+	if (Buffer[0] == '<' || Buffer[0] == ' ') return -1;
 
+	const char* Pos = Buffer;
+
+	string DataName{}, DataString{};
+	DataType DataType{};
+
+	// Check that we have not reached the end of the data
+	while (*Pos != '>')
+	{
+		// Copy up to the equal sign
+		while (*Pos != '=' && *Pos != '\0')
+		{
+			DataName.push_back(*Pos++);
+		}
+
+		// Skip the equal sign
+		++Pos;
+
+		// Get the data value using the name that we copied
+		GetData(Pos, DataName.c_str(), DataString, DataType);
+
+		// Push our values into the Datas vector
+		Datas->push_back(PacketData{ DataName.c_str(), DataString.c_str(), DataType });
+	}
+
+	return (int)strlen(Buffer);
 }
 
 /// <summary>
@@ -314,15 +351,17 @@ void PacketManager::TestInput()
 	};
 
 	CharacterData PCData{};
+
 	char MessageString[BUFSIZ];
-	int MessageSize = BUFSIZ;	// In: Buffer size, out: string length
+	int MessageSize{ BUFSIZ };	// In: Buffer size, out: string length
+	DataType MessageType{};
 
 	PCData.Attack = ParseData(PacketBuffer, "ATT");
 	PCData.Defence = ParseData(PacketBuffer, "DEF");
 	PCData.Dexterity = ParseData(PacketBuffer, "DEX");
 	PCData.Hp = ParseData(PacketBuffer, "HP");
 
-	ParseData(PacketBuffer, "MSG", MessageString, MessageSize);
+	ParseData(PacketBuffer, "MSG", MessageString, MessageSize, MessageType);
 
 	printf(
 		"Parse ATT: %d, DEF: %d, DEX: %d, HP: %d, MSG: %s\n",
@@ -359,7 +398,8 @@ void PacketManager::TestInput()
 }
 
 int PacketManager::GetData(
-	const char Packet[], const char DataName[], string& DataString
+	const char Packet[],
+	const char DataName[], string& DataString, DataType& DataType
 )
 {
 	DataString.clear();
@@ -392,6 +432,8 @@ int PacketManager::GetData(
 		{
 			DataString.push_back(*Pos++);
 		}
+
+		DataType = DataType::String;
 	}
 	// Number: Copy up to a space, the trailer, or the end.
 	else
@@ -400,6 +442,8 @@ int PacketManager::GetData(
 		{
 			DataString.push_back(*Pos++);
 		}
+
+		DataType = DataType::Number;
 	}
 
 	return atoi(DataString.c_str());	// Return the value pair that we found

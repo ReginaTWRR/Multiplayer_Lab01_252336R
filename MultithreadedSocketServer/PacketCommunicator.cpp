@@ -46,7 +46,7 @@ int PacketCommunicator::RecvPacket(ClientContext* Ctx)
 	if (Result == -1) return -1;
 
 	// The text is a command
-	if (strstr(PacketId, CmdPacketId))
+	if (strstr(PacketId, CMD_PACKET_ID))
 	{
 		// Execute the command
 		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
@@ -57,7 +57,7 @@ int PacketCommunicator::RecvPacket(ClientContext* Ctx)
 		}
 	}
 	// The text is a message
-	else if (strstr(PacketId, MsgPacketId))
+	else if (strstr(PacketId, MSG_PACKET_ID))
 	{
 		// Broadcast the message to all client
 		if (!MsgSender->SendBroadcast(Ctx))
@@ -97,7 +97,7 @@ int PacketCommunicator::SendPacket(ClientContext* Ctx)
 
 	if (Result == -1) return -1;
 
-	const char* PacketId = InfPacketId;
+	const char* PacketId = INF_PACKET_ID;
 
 	// Encode the packet
 	Result = PktManager->EncodeData(

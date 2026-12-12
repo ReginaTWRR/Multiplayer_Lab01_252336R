@@ -23,6 +23,11 @@ struct PacketData
 	const char* Name{ nullptr };
 	const char* Value{ nullptr };
 	DataType Type{};
+
+	PacketData(const char* Name, const char* Value, DataType Type)
+		: Name{ Name }, Value{ Value }, Type{ Type }
+	{
+	}
 };
 
 struct PacketContext
@@ -35,12 +40,12 @@ struct PacketContext
 
 	char* PacketId{ nullptr };
 
-	const vector<PacketData>* Datas{ nullptr };
+	vector<PacketData>* Datas{ nullptr };
 
 	PacketContext(
 		SOCKET SendSocket, SOCKET RecvSocket,
 		char* RawBuffer, char* PacketBuffer,
-		char* PacketId, const vector<PacketData>* Datas
+		char* PacketId, vector<PacketData>* Datas
 	)
 		: SendSocket{ SendSocket }, RecvSocket{ RecvSocket }
 		, RawBuffer{ RawBuffer }, PacketBuffer{ PacketBuffer }

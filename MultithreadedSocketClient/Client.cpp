@@ -193,7 +193,7 @@ int Client::SendPacket(char MessageBuffer[])
 
 	// Check if the text entered is a command or a normal message, use the
 	// PacketId to demarcate what it is for the server
-	const char* PacketId = (MessageBuffer[0] == '/') ? CmdPacketId : MsgPacketId;
+	const char* PacketId = (MessageBuffer[0] == '/') ? CMD_PACKET_ID : MSG_PACKET_ID;
 
 	// Encode the packet
 	Result = PktManager->EncodeData(
