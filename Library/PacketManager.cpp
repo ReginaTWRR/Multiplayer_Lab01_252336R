@@ -1,6 +1,64 @@
 #include "PacketManager.h"
 
 /// <summary>
+/// Function to send a packet to a target socket.
+/// </summary>
+/// <returns>The total length of the packet. If any error, return -1.</returns>
+int PacketManager::SendPacket(PacketContext* Ctx)
+{
+	int Result{};
+
+	if (
+		!Ctx->Datas || !Ctx->PacketBuffer || !Ctx->PacketId ||
+		Ctx->SendSocket == INVALID_SOCKET
+	) return -1;
+
+	char DataBuffer[BUFSIZ]{};	// To be used for adding data
+	memset(DataBuffer, '\0', BUFSIZ);
+
+	// Add data to the packet
+	Result = AddData(DataBuffer, Ctx->Datas);
+	if (Result == -1) return -1;
+
+	// Encode the packet
+	Result = EncodeData(
+		Ctx->PacketBuffer, BUFSIZ, Ctx->PacketId, DataBuffer, (int)strlen(DataBuffer)
+	);
+	if (Result == -1) return -1;
+
+	// Send the packet over to the target socket
+	int PacketBufferLength = (int)strlen(Ctx->PacketBuffer);
+
+	Result = send(Ctx->SendSocket, Ctx->PacketBuffer, PacketBufferLength, 0);
+	if (Result == SOCKET_ERROR) return -1;
+
+	return PacketBufferLength;
+}
+
+/// <summary>
+/// Function to recv the packet sent over.
+/// </summary>
+/// <returns>The total length of what was received. If any error, return -1.</returns>
+int PacketManager::RecvPacket(PacketContext* Ctx)
+{
+	int RecvResult{}, PcktResult{};
+
+	RecvResult = recv(Ctx->RecvSocket, Ctx->PacketBuffer, DEFAULT_BUFLEN, 0);
+
+	if (RecvResult <= 0) return RecvResult;
+
+	int PacketIdLength{}, PacketDataLength{};
+
+	// Decode the packet
+	PcktResult = DecodeData(
+		Ctx->PacketBuffer, Ctx->PacketId, PacketIdLength, Ctx->RawBuffer, PacketDataLength
+	);
+	if (PcktResult == -1) return -1;
+
+	return RecvResult;
+}
+
+/// <summary>
 /// Append the DataName and Value into the Buffer.
 /// e.g. Buffer output: "ATT=65 DEF=50 DEX=60 HP=92 MSG="Your Status"
 /// </summary>
@@ -55,6 +113,40 @@ int PacketManager::AddData(char Buffer[], const char DataName[], const char Valu
 	return (int)strlen(Buffer);
 }
 
+/// <summary>
+/// Function to add a vector of data into the specified buffer.
+/// </summary>
+/// <param name="Buffer">(out): The return buffer after adding the data and value.</param>
+/// <param name="Datas">(in): The vector of PacketData that we want to add.</param>
+/// <returns>The length of the buffer after data has been added.
+/// If any error, the function will return -1.</returns>
+int PacketManager::AddData(char Buffer[], const vector<PacketData>* Datas)
+{
+	int Result{};
+
+	if (!Datas || Datas->empty()) return -1;
+
+	// Loop through the vector and add the data into the buffer according to the
+	// data type specified.
+	for (const PacketData& Data : *Datas)
+	{
+		if (Data.Type == DataType::String)
+		{
+			Result = AddData(Buffer, Data.Name, Data.Value);
+		}
+		else if (Data.Type == DataType::Number)
+		{
+			// Convert the value to number first
+			int DataValue = atoi(Data.Value);
+			Result = AddData(Buffer, Data.Name, DataValue);
+		}
+
+		if (Result == -1) return -1;
+	}
+
+	return (int)strlen(Buffer);
+}
+
 int PacketManager::ParseData(const char Packet[], const char DataName[])
 {
 	string DataString{};
@@ -98,6 +190,17 @@ int PacketManager::ParseData(
 }
 
 /// <summary>
+/// Function to parse the data buffer returned after decoding and return a vector of PacketData.
+/// </summary>
+/// <param name="Buffer">(in): The data buffer returned after decoding.</param>
+/// <param name="Datas">(out): The vector of PacketData to return accordingly.</param>
+/// <returns>The total length of the buffer. If any error, return -1.</returns>
+int PacketManager::ParseData(char Buffer[], const vector<PacketData>* Datas)
+{
+
+}
+
+/// <summary>
 /// Encode the final sending packet including the packet header, trailer, and
 /// length of the data.
 /// </summary>
@@ -112,7 +215,7 @@ int PacketManager::EncodeData(
 	char Packet[],
 	const int MaxBufferSize,
 	const char PacketId[], const char PacketData[], const int PacketDataLength
-)
+) const
 {
 	int PacketIdLength = (int)strlen(PacketId);
 
@@ -126,11 +229,6 @@ int PacketManager::EncodeData(
 		Packet, MaxBufferSize, "<%s %03d %.*s>",
 		PacketId, PacketDataLength, PacketDataLength, PacketData
 	);
-
-	if (IsDebugging)
-	{
-		printf("Encoded message: %s\n", Packet);
-	}
 
 	return Total;	// Total packet length
 }
@@ -148,7 +246,7 @@ int PacketManager::DecodeData(
 	const char Packet[],
 	char PacketId[], int& PacketIdLength,
 	char PacketData[], int& PacketDataLength
-)
+) const
 {
 	PacketIdLength = PacketDataLength = 0;
 
@@ -188,14 +286,6 @@ int PacketManager::DecodeData(
 
 	PacketIdLength = IdLength;
 	PacketDataLength = DataLength;
-
-	if (IsDebugging)
-	{
-		printf(
-			"Decoded message: %s Data: %s Length: %d\n",
-			PacketId, PacketData, PacketDataLength
-		);
-	}
 
 	return DataLength;
 }

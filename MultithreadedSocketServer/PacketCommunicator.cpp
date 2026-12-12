@@ -74,3 +74,43 @@ int PacketCommunicator::RecvPacket(ClientContext* Ctx)
 
 	return PacketDataLength;
 }
+
+/// <summary>
+/// Function to send a packet to the client.
+/// </summary>
+/// <returns>The total length of the packet. If any error, return -1.</returns>
+int PacketCommunicator::SendPacket(ClientContext* Ctx)
+{
+	int Result{};
+
+	char DataBuffer[BUFSIZ]{};		// To be used for adding data
+	char PacketBuffer[BUFSIZ]{};	// To be used for encoding data into the packet
+
+	memset(DataBuffer, '\0', BUFSIZ);
+	memset(PacketBuffer, '\0', BUFSIZ);
+
+	SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+	const char* MessageBuffer = Ctx->MessageBuffer;
+
+	// Add data to the packet
+	Result = PktManager->AddData(DataBuffer, "TXT", MessageBuffer);
+
+	if (Result == -1) return -1;
+
+	const char* PacketId = InfPacketId;
+
+	// Encode the packet
+	Result = PktManager->EncodeData(
+		PacketBuffer, BUFSIZ, PacketId, DataBuffer, (int)strlen(DataBuffer)
+	);
+
+	if (Result == -1) return -1;
+
+	// Send the packet over to the client
+	int PacketBufferLength = (int)strlen(PacketBuffer);
+	Result = send(SenderSocket, PacketBuffer, PacketBufferLength, 0);
+
+	if (Result == SOCKET_ERROR) return -1;
+
+	return PacketBufferLength;
+}

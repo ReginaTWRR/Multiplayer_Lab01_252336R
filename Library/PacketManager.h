@@ -2,11 +2,19 @@
 // parse, and are processed correctly.
 #pragma once
 
-#include <string>
-using std::string;
+#include "PacketContext.h"
 
-constexpr const char* CmdPacketId = "CMD";
-constexpr const char* MsgPacketId = "MSG";
+#include <string>
+#include <vector>
+
+using std::string;
+using std::vector;
+
+constexpr const int DEFAULT_BUFLEN = 8192;
+
+constexpr const char* INF_PACKET_ID = "INF";
+constexpr const char* CMD_PACKET_ID = "CMD";
+constexpr const char* MSG_PACKET_ID = "MSG";
 
 class PacketManager
 {
@@ -14,30 +22,33 @@ public:
 	PacketManager() = default;
 	~PacketManager() = default;
 
+	int SendPacket(PacketContext* Ctx);
+	int RecvPacket(PacketContext* Ctx);
+
 	int AddData(char Buffer[], const char DataName[], const int Value);
 	int AddData(char Buffer[], const char DataName[], const char Value[]);
+	int AddData(char Buffer[], const vector<PacketData>* Datas);
 
 	int ParseData(const char Packet[], const char DataName[]);
 	int ParseData(
 		const char Packet[], const char DataName[],
 		char ReturnData[], int& ReturnSize
 	);
+	int ParseData(char Buffer[], const vector<PacketData>* Datas);
 
 	int EncodeData(
 		char Packet[],
 		const int MaxBufferSize,
 		const char PacketId[], const char PacketData[], const int PacketDataLength
-	);
+	) const;
 	int DecodeData(
 		const char Packet[],
 		char PacketId[], int& PacketIdLength,
 		char PacketData[], int& PacketDataLength
-	);
+	) const;
 
 	void TestInput();
 
 private:
 	int GetData(const char Packet[], const char DataName[], string& DataString);
-
-	bool IsDebugging{ false };
 };

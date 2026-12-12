@@ -18,6 +18,7 @@ public:
 	);
 
 	int RecvPacket(ClientContext* Ctx);
+	int SendPacket(ClientContext* Ctx);
 
 private:
 	PacketManager* PktManager{ nullptr };

@@ -180,8 +180,8 @@ int Client::SendPacket(char MessageBuffer[])
 {
 	int Result{};
 
-	char DataBuffer[BUFSIZ];	// To be used for adding data
-	char PacketBuffer[BUFSIZ];	// To be used for encoding data into the packet
+	char DataBuffer[BUFSIZ]{};		// To be used for adding data
+	char PacketBuffer[BUFSIZ]{};	// To be used for encoding data into the packet
 
 	memset(DataBuffer, '\0', BUFSIZ);
 	memset(PacketBuffer, '\0', BUFSIZ);
@@ -193,7 +193,7 @@ int Client::SendPacket(char MessageBuffer[])
 
 	// Check if the text entered is a command or a normal message, use the
 	// PacketId to demarcate what it is for the server
-	const char* PacketId = MessageBuffer[0] == '/' ? CmdPacketId : MsgPacketId;
+	const char* PacketId = (MessageBuffer[0] == '/') ? CmdPacketId : MsgPacketId;
 
 	// Encode the packet
 	Result = PktManager->EncodeData(

@@ -1,10 +1,10 @@
 #pragma once
 
 #include <WinSock2.h>
+#include "PacketManager.h"
 
 #define MAX_SESSION_LIMIT   100
 #define BUFFSIZE            1024
-#define DEFAULT_BUFLEN      8192
 
 struct SessionInfo {
     SOCKET              Socket;                        /// Socket Handle

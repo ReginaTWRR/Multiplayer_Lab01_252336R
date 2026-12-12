@@ -1,16 +1,19 @@
 #include "MessageSender.h"
-#include "Server.h"
 
-bool MessageSender::Init(Server* Svr)
+#include "Server.h"
+#include "PacketCommunicator.h"
+
+bool MessageSender::Init(Server* Svr, PacketCommunicator* PktCommunicator)
 {
     // Initialise dependencies
-    if (!Svr)
+    if (!Svr || PktCommunicator)
     {
         printf("MessageSender: Failed to initialise dependencies.");
         return false;
     }
 
     this->Svr = Svr;
+    this->PktCommunicator = PktCommunicator;
 
     return true;
 }

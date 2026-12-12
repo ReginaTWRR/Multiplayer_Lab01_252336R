@@ -21,13 +21,14 @@ struct WhisperParts
 };
 
 class Server;
+class PacketCommunicator;
 class MessageSender final
 {
 public:
     MessageSender() = default;
 	~MessageSender() = default;
 
-    bool Init(Server* Svr);
+    bool Init(Server* Svr, PacketCommunicator* PktCommunicator);
 
 	int SendInitiation(SessionInfo SessionList[], SOCKET ClientSocket);
 
@@ -46,4 +47,5 @@ private:
     bool ParseWhisperCommand(const string& Buffer, WhisperParts& Parts);
 
     Server* Svr{ nullptr };
+    PacketCommunicator* PktCommunicator{ nullptr };
 };
