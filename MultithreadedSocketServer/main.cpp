@@ -18,7 +18,7 @@ int main(void)
 
     bool ShouldInitServer =
         CmdManager->Init(Svr, MsgSender) &&
-        MsgSender->Init(Svr);
+        MsgSender->Init(Svr, PktManager);
 
     if (ShouldInitServer && Svr->Init(PktManager, CmdManager, MsgSender))
     {

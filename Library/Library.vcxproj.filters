@@ -18,7 +18,7 @@
     <ClInclude Include="PacketManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="PacketContext.h">
+    <ClInclude Include="PacketData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

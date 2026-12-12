@@ -27,7 +27,7 @@ public:
 
 	bool Init(PacketManager* PktManager, ConsolePrinter* ConPrinter);
 	void Run();
-	void Exit();
+	void Exit() const;
 
 private:
 	static DWORD WINAPI RecvThread(void* arg);
@@ -41,10 +41,6 @@ private:
 	SOCKET		ConnectSocket = INVALID_SOCKET;		/// Socket to connect to server
 	HANDLE      hThread{};
 	DWORD       dwThreadID{};
-	char        MessageBuffer[BUFSIZ]{};	/// Buffer to recv from socket
-	int         BufferLen{};						/// Length of the message buffer
-
-	PacketContext* PktContext{ nullptr };
 
 	PacketManager* PktManager{ nullptr };
 	ConsolePrinter* ConPrinter{ nullptr };

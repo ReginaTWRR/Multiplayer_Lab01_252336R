@@ -29,7 +29,7 @@ public:
 		MessageSender* MsgSender
 	);
 	void Run();
-	void Exit();
+	void Exit() const;
 
 	bool RequestCloseClient(ClientContext* Ctx);
 
@@ -53,8 +53,6 @@ private:
 	int         ClientAddressLen{};				/// Length for sockaddr_in.
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
-
-	PacketContext* PktContext{ nullptr };
 
 	PacketManager* PktManager{ nullptr };
 	CommandManager* CmdManager{ nullptr };

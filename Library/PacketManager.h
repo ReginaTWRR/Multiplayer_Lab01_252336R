@@ -2,7 +2,7 @@
 // parse, and are processed correctly.
 #pragma once
 
-#include "PacketContext.h"
+#include "PacketData.h"
 
 #include <string>
 #include <vector>
@@ -14,14 +14,21 @@ constexpr const char* INF_PACKET_ID = "INF";
 constexpr const char* CMD_PACKET_ID = "CMD";
 constexpr const char* MSG_PACKET_ID = "MSG";
 
+constexpr const char* TXT_DATA_NAME = "TXT";
+
 class PacketManager
 {
 public:
 	PacketManager() = default;
 	~PacketManager() = default;
 
-	int SendPacket(PacketContext* Ctx);
-	int RecvPacket(PacketContext* Ctx);
+	int SendPacket(
+		SOCKET TargetSocket, const char* PacketId, vector<PacketData>& Datas
+	);
+	int RecvPacket(
+		SOCKET RecvSocket,
+		char RawBuffer[], vector<PacketData>& Datas, char PacketId[]
+	);
 
 	int AddData(char Buffer[], const char DataName[], const int Value);
 	int AddData(char Buffer[], const char DataName[], const char Value[]);
@@ -44,6 +51,10 @@ public:
 		char PacketId[], int& PacketIdLength,
 		char PacketData[], int& PacketDataLength
 	) const;
+
+	bool FindValueByName(
+		const vector<PacketData>& Datas, const string& Name, string& Value
+	);
 
 	void TestInput();
 

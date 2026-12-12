@@ -1,16 +1,17 @@
 #include "MessageSender.h"
 #include "Server.h"
 
-bool MessageSender::Init(Server* Svr)
+bool MessageSender::Init(Server* Svr, PacketManager* PktManager)
 {
     // Initialise dependencies
-    if (!Svr)
+    if (!Svr || !PktManager)
     {
         printf("MessageSender: Failed to initialise dependencies.");
         return false;
     }
 
     this->Svr = Svr;
+    this->PktManager = PktManager;
 
     return true;
 }
@@ -37,10 +38,10 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
     bool IsSuccess{ true };
 
     SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+
     string BroadcastedMessage = string(
         Ctx->MessageBuffer, Ctx->MessageBufferLength
     );
-
     string BroadcastMessage = "<CHAT: [" + to_string(SenderSocket) +
                                 "] " + BroadcastedMessage + ">\n";
 
@@ -53,8 +54,7 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
     if (!IsSuccess)
     {
         // Send the failure message
-        string ResultMessage = "<Failed to send broadcast>\n";
-        SendAMessage(SenderSocket, ResultMessage);
+        SendAMessage(SenderSocket, "<Failed to send broadcast.>\n");
     }
 
     return IsSuccess;
@@ -62,14 +62,10 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
 
 bool MessageSender::SendWhisper(ClientContext* Ctx)
 {
-    if (
-        Ctx->SessionId < 0 ||
-        Ctx->SessionId >= MAX_SESSION_LIMIT
-    ) return false;
-
     int Result{};
 
     WhisperParts Parts{};
+
     SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
 
     // Parse the command
@@ -77,7 +73,7 @@ bool MessageSender::SendWhisper(ClientContext* Ctx)
         string(Ctx->MessageBuffer, Ctx->MessageBufferLength), Parts
     ))
     {
-        SendAMessage(SenderSocket, "<Failed to whisper>\n");
+        SendAMessage(SenderSocket, "<Failed to whisper.>\n");
         return false;
     }
 
@@ -164,7 +160,13 @@ bool MessageSender::SendQuit(ClientContext* Ctx)
 
 int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
 {
-    return send(TargetSocket, Message.c_str(), static_cast<int>(Message.size()), 0);
+    if (TargetSocket == INVALID_SOCKET) return -1;
+
+    vector<PacketData> Datas = {
+        PacketData{ TXT_DATA_NAME, Message.c_str(), DataType::String }
+    };
+
+    return PktManager->SendPacket(TargetSocket, INF_PACKET_ID, Datas);
 }
 
 /// <summary>

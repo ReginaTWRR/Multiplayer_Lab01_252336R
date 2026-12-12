@@ -90,8 +90,6 @@ bool Server::Init(
 
 	printf("Listening on socket...\n");
 
-	PktContext = new PacketContext{};
-
 	return true;
 }
 
@@ -177,19 +175,13 @@ void Server::Run()
 	} while (1);
 }
 
-void Server::Exit()
+void Server::Exit() const
 {
 	// Close an existing socket
 	closesocket(ListenSocket);
 
 	// Terminate use of the Winsock 2 DLL (Ws2_32.dll)
 	WSACleanup();
-
-	// Delete the PktContext
-	if (PktContext)
-	{
-		delete PktContext;	PktContext = nullptr;
-	}
 }
 
 bool Server::RequestCloseClient(ClientContext* Ctx)
@@ -302,18 +294,17 @@ DWORD WINAPI Server::RecvThread(void* arg)
 /// </summary>
 void Server::DoRecv(int SessionId)
 {
-	int RecvResult{};
-
 	SessionInfo* SessInfo = &SessionList[SessionId];
 	SOCKET SessionSocket = SessInfo->Socket;
 	char* SessionMessageBuffer = SessInfo->MessageBuffer;
 
-	PktContext->RecvSocket = SessionSocket;
-	memset(PktContext->RawBuffer, '\0', BUFSIZ);
-	memset(PktContext->PacketBuffer, '\0', BUFSIZ);
-	memset(PktContext->PacketId, '\0', MAX_PACKET_ID_SIZE);
+	char RawBuffer[BUFSIZ]{};
+	char PacketId[MAX_PACKET_ID_SIZE]{};
 
-	char* RecvBuffer = PktContext->RawBuffer;
+	memset(RawBuffer, '\0', BUFSIZ);
+	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
+
+	vector<PacketData> Datas{};
 
 	printf(
 		"New thread created for SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
@@ -324,7 +315,9 @@ void Server::DoRecv(int SessionId)
 	{
 		// Receive and echo the message until the peer closes the connection
 		// Process the packet received from the client
-		RecvResult = PktManager->RecvPacket(PktContext);
+		int RecvResult = PktManager->RecvPacket(
+			SessionSocket, RawBuffer, Datas, PacketId
+		);
 
 		if (RecvResult > 0)
 		{
@@ -333,7 +326,7 @@ void Server::DoRecv(int SessionId)
 
 			memcpy(
 				&SessionMessageBuffer[0],
-				&RecvBuffer, RecvResult
+				&RawBuffer, RecvResult
 			);
 
 			SessInfo->MessageSize = RecvResult;
@@ -345,17 +338,17 @@ void Server::DoRecv(int SessionId)
 				SessionId, SessInfo->hThread, SessInfo->dwThreadID
 			);
 			
-			ReportBytesBufferReceived(RecvResult, RecvBuffer);
+			ReportBytesBufferReceived(RecvResult, RawBuffer);
 
 			// Check if the raw buffer received is a command or a normal message
 			bool Result{};
 
 			ClientContext* CltContext = new ClientContext{
-				SessionList, SessionId, RecvBuffer, strlen(RecvBuffer)
+				SessionList, SessionId, RawBuffer, strlen(RawBuffer)
 			};
 
 			// The text is a command
-			if (strstr(PktContext->PacketId, CMD_PACKET_ID))
+			if (strstr(PacketId, CMD_PACKET_ID))
 			{
 				// Execute the command
 				Command* Cmd = CmdManager->CheckReceivedCommand(CltContext);
@@ -367,10 +360,11 @@ void Server::DoRecv(int SessionId)
 				}
 			}
 			// The text is a message
-			else if (strstr(PktContext->PacketId, MSG_PACKET_ID))
+			else if (strstr(PacketId, MSG_PACKET_ID))
 			{
 				// Broadcast the message to all clients
 				Result = MsgSender->SendBroadcast(CltContext);
+
 				if (!Result)
 				{
 					printf("Send failed: %d\n", WSAGetLastError());

@@ -6,6 +6,7 @@
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
+#include "PacketManager.h"
 #include "SessionInfo.h"
 #include "ClientContext.h"
 
@@ -28,7 +29,7 @@ public:
     MessageSender() = default;
 	~MessageSender() = default;
 
-    bool Init(Server* Svr);
+    bool Init(Server* Svr, PacketManager* PktManager);
 
 	int SendInitiation(SessionInfo SessionList[], SOCKET ClientSocket);
 
@@ -47,4 +48,5 @@ private:
     bool ParseWhisperCommand(const string& Buffer, WhisperParts& Parts);
 
     Server* Svr{ nullptr };
+    PacketManager* PktManager{ nullptr };
 };

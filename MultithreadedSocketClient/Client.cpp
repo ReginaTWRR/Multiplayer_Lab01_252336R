@@ -70,46 +70,41 @@ bool Client::Init(PacketManager* PktManager, ConsolePrinter* ConPrinter)
 		PktManager->TestInput();
 	}
 
-	PktContext = new PacketContext{};
-
 	return true;
 }
 
 void Client::Run()
 {
-	int i{}, Result{};
+	char RawBuffer[BUFSIZ]{};
+	memset(RawBuffer, '\0', BUFSIZ);
 
 	// Receive until the peer closes the connection
 	while (1)
 	{
+		int Result{};
+
 		PrintPrompt();
 
+		memset(RawBuffer, '\0', BUFSIZ);
+
+		int i{};
 		for (i = 0; i < (BUFSIZ - 1); ++i)
 		{
-			MessageBuffer[i] = getchar();
-
-			if (MessageBuffer[i] == '\n')
-			{
-				MessageBuffer[i] = '\0';
-				break;
-			}
+			RawBuffer[i] = getchar();
+			if (RawBuffer[i] == '\n') break;
 		}
 
-		MessageBuffer[i] = '\0';	// In case '\n' is not encountered in the loop
-		BufferLen = i + 1;
+		RawBuffer[i] = '\0';	// In case '\n' is not encountered in the loop
 
 		// Before sending the message over, put it into a packet
-		PktContext->SendSocket = ConnectSocket;
+		const char* PacketId = (RawBuffer[0] == '/') ?
+								CMD_PACKET_ID : MSG_PACKET_ID;
 
-		const char* PacketId = (MessageBuffer[0] == '/') ? CMD_PACKET_ID : MSG_PACKET_ID;
-		strcpy_s(PktContext->PacketId, PacketId);
+		vector<PacketData> Datas = {
+			PacketData{ TXT_DATA_NAME, RawBuffer, DataType::String }
+		};
 
-		PktContext->Datas.clear();
-		PktContext->Datas.push_back(
-			PacketData{ "TXT", MessageBuffer, DataType::String }
-		);
-
-		Result = PktManager->SendPacket(PktContext);
+		Result = PktManager->SendPacket(ConnectSocket, PacketId, Datas);
 
 		if (Result == -1)
 		{
@@ -128,19 +123,13 @@ void Client::Run()
 	}
 }
 
-void Client::Exit()
+void Client::Exit() const
 {
 	// Close an existing socket
 	closesocket(ConnectSocket);
 
 	// Terminate use of the Winsock 2 DLL (Ws2_32.dll)
 	WSACleanup();
-
-	// Delete the PktContext
-	if (PktContext)
-	{
-		delete PktContext;	PktContext = nullptr;
-	}
 }
 
 /// <summary>
@@ -160,25 +149,32 @@ DWORD WINAPI Client::RecvThread(void* arg)
 /// </summary>
 void Client::DoRecv()
 {
-	char	MessageBuffer[DEFAULT_BUFLEN];	/// Buffer to recv from socket
-	int		Result;							/// Return value for function result
+	char RawBuffer[BUFSIZ]{};
+	char PacketId[MAX_PACKET_ID_SIZE]{};
+
+	memset(RawBuffer, '\0', BUFSIZ);
+	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
+
+	vector<PacketData> Datas{};
 
 	do
 	{
-		memset(MessageBuffer, '\0', DEFAULT_BUFLEN);
-		Result = recv(ConnectSocket, MessageBuffer, DEFAULT_BUFLEN, 0);
+		// Process the packet received from the server
+		int RecvResult = PktManager->RecvPacket(
+			ConnectSocket, RawBuffer, Datas, PacketId
+		);
 
-		if (Result > 0)
+		if (RecvResult > 0)
 		{
 			if (IsDebugging)
 			{
-				printf("\n Bytes received: %d\n", Result);
+				printf("\n Bytes received: %d\n", RecvResult);
 				printf("Message received: ");
 			}
 
-			printf("%s\n", MessageBuffer);
+			printf("%s\n", RawBuffer);
 		}
-		else if (Result == 0)
+		else if (RecvResult == 0)
 		{
 			ConPrinter->SlowPrint("<Disconnected from server.>\n");
 			break;

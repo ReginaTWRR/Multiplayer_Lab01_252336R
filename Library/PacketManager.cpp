@@ -3,70 +3,93 @@
 /// <summary>
 /// Function to send a packet to a target socket.
 /// </summary>
+/// <param name="TargetSocket">(in)</param>
+/// <param name="PacketId">(in)</param>
+/// <param name="Datas">(in)</param>
 /// <returns>The total length of the packet. If any error, return -1.</returns>
-int PacketManager::SendPacket(PacketContext* Ctx)
+int PacketManager::SendPacket(
+	SOCKET TargetSocket, const char* PacketId, vector<PacketData>& Datas
+)
 {
 	int Result{};
 
-	if (
-		Ctx->SendSocket == INVALID_SOCKET ||
-		!Ctx->PacketId ||
-		Ctx->Datas.empty()
-	) return -1;
+	if (TargetSocket == INVALID_SOCKET || !PacketId || Datas.empty()) return -1;
 
 	// Add data to the packet
 	char DataBuffer[BUFSIZ]{};	// To be used for adding data
 	memset(DataBuffer, '\0', BUFSIZ);
 
-	Result = AddData(DataBuffer, Ctx->Datas);
+	Result = AddData(DataBuffer, Datas);
 	if (Result == -1) return -1;
 
 	// Encode the packet
-	memset(Ctx->PacketBuffer, '\0', BUFSIZ);
+	char PacketBuffer[BUFSIZ]{};
+	memset(PacketBuffer, '\0', BUFSIZ);
 
 	Result = EncodeData(
-		Ctx->PacketBuffer, BUFSIZ, Ctx->PacketId, DataBuffer, (int)strlen(DataBuffer)
+		PacketBuffer, BUFSIZ, PacketId, DataBuffer, (int)strlen(DataBuffer)
 	);
 	if (Result == -1) return -1;
 
 	// Send the packet over to the target socket
-	int PacketBufferLength = (int)strlen(Ctx->PacketBuffer);
+	int PacketBufferLength = (int)strlen(PacketBuffer);
 
-	Result = send(Ctx->SendSocket, Ctx->PacketBuffer, PacketBufferLength, 0);
+	Result = send(TargetSocket, PacketBuffer, PacketBufferLength, 0);
 	if (Result == SOCKET_ERROR) return -1;
 
 	return PacketBufferLength;
 }
 
 /// <summary>
-/// Function to recv the packet sent over.
+/// Function to recv packets sent over.
 /// </summary>
+/// <param name="RecvSocket">(in)</param>
+/// <param name="RawBuffer">(out)</param>
+/// <param name="Datas">(out)</param>
+/// <param name="PacketId">(out)</param>
 /// <returns>The total length of what was received. If any error, return -1.</returns>
-int PacketManager::RecvPacket(PacketContext* Ctx)
+int PacketManager::RecvPacket(
+	SOCKET RecvSocket,
+	char RawBuffer[], vector<PacketData>& Datas, char PacketId[]
+)
 {
 	int RecvResult{}, PcktResult{};
 
-	if (
-		Ctx->RecvSocket == INVALID_SOCKET ||
-		!Ctx->RawBuffer || !Ctx->PacketBuffer || !Ctx->PacketId
-	) return -1;
+	if (RecvSocket == INVALID_SOCKET) return -1;
 
-	RecvResult = recv(Ctx->RecvSocket, Ctx->PacketBuffer, BUFSIZ - 1, 0);
+	char PacketBuffer[BUFSIZ]{};	// For receving a packet
+
+	RecvResult = recv(RecvSocket, PacketBuffer, BUFSIZ - 1, 0);
 	if (RecvResult <= 0) return RecvResult;
 
-	Ctx->PacketBuffer[RecvResult] = '\0';
+	PacketBuffer[RecvResult] = '\0';	// Null-terminate to indicate end
 
 	int PacketIdLength{}, PacketDataLength{};
 
 	// Decode the packet
+	char DataBuffer[BUFSIZ]{};	// For parsing data
+	memset(DataBuffer, '\0', BUFSIZ);
+
+	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
+
 	PcktResult = DecodeData(
-		Ctx->PacketBuffer, Ctx->PacketId, PacketIdLength, Ctx->RawBuffer, PacketDataLength
+		PacketBuffer, PacketId, PacketIdLength, DataBuffer, PacketDataLength
 	);
 	if (PcktResult == -1) return -1;
 
 	// Parse data from the packet
-	PcktResult = ParseData(Ctx->RawBuffer, Ctx->Datas);
+	PcktResult = ParseData(DataBuffer, Datas);
 	if (PcktResult == -1) return -1;
+
+	// Update the RawBuffer with the unformatted text
+	string Value{};
+	if (!FindValueByName(Datas, TXT_DATA_NAME, Value)) return -1;
+
+	size_t RawBufferLength = strlen(RawBuffer);
+	if (Value.size() >= RawBufferLength) return -1;
+
+	const char* ValueChar = Value.c_str();
+	memcpy_s(RawBuffer, RawBufferLength, ValueChar, strlen(ValueChar));
 
 	return RecvResult;
 }
@@ -301,7 +324,8 @@ int PacketManager::DecodeData(
 
 	int PacketLength = (int)strlen(Packet);
 	if (
-		PacketLength < 8 || Packet[0] != '<' || Packet[PacketLength - 1] != '>'
+		PacketLength < 8 || Packet[0] != '<' ||
+		Packet[PacketLength - 2] != '>'	// Last character is a \n
 	) return -1;	// "<X 000>" is the smallest
 
 	// 1. Packet ID: From after '>' up to the first space.
@@ -340,6 +364,22 @@ int PacketManager::DecodeData(
 	PacketDataLength = DataLength;
 
 	return DataLength;
+}
+
+bool PacketManager::FindValueByName(
+	const vector<PacketData>& Datas, const string& Name, string& Value
+)
+{
+	for (const PacketData& Data : Datas)
+	{
+		if (Data.Name == Name)
+		{
+			Value = Data.Value;
+			return true;
+		}
+	}
+
+	return false;
 }
 
 void PacketManager::TestInput()

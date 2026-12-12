@@ -31,23 +31,3 @@ struct PacketData
 	{
 	}
 };
-
-struct PacketContext
-{
-	SOCKET SendSocket{ INVALID_SOCKET };
-	SOCKET RecvSocket{ INVALID_SOCKET };
-
-	char RawBuffer[BUFSIZ]{};
-	char PacketBuffer[BUFSIZ]{};
-
-	char PacketId[MAX_PACKET_ID_SIZE];
-
-	vector<PacketData> Datas{};
-
-	PacketContext()
-	{
-		memset(RawBuffer, '\0', BUFSIZ);
-		memset(PacketBuffer, '\0', BUFSIZ);
-		memset(PacketId, '\0', MAX_PACKET_ID_SIZE);	// Be careful when memsetting
-	}
-};
