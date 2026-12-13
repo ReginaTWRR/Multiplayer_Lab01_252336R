@@ -194,7 +194,7 @@ void Server::Run()
 		}
 
 		// Send the chatroom query to the client
-		bResult = QryManager->SendQuery(QueryType::Chatroom, ClientSocket);
+		bResult = QryManager->SendQuery(QueryType::ChatroomJoin, ClientSocket);
 
 		if (bResult == false)
 		{

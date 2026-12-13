@@ -18,15 +18,17 @@ void Query::Send()
 	++SendCount;
 }
 
-bool Query::Receive(const string& Message)
+bool Query::Receive(ClientContext* Ctx)
 {
+	string Message = string(Ctx->MessageBuffer);
+
 	for (const QueryResponse& Response : Responses)
 	{
 		for (const string& Answer : Response.Answers)
 		{
 			if (Message.rfind(Answer, 0) == 0)
 			{
-				return Response.Action();
+				return Response.Action(Ctx);
 			}
 		}
 	}

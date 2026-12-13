@@ -2,6 +2,8 @@
 // clients.
 #pragma once
 
+#include "ClientContext.h"
+
 #include <string>
 #include <vector>
 #include <functional>
@@ -13,19 +15,20 @@ using std::function;
 enum class QueryType
 {
 	None,
-	Chatroom
+	ChatroomJoin,
+	ChatroomCreateAskName
 };
 
 struct QueryResponse
 {
 	string Name{};
 	vector<string> Answers{};
-	function<bool()> Action{};
+	function<bool(ClientContext* Ctx)> Action{};
 
 	QueryResponse(
 		const string& Name,
 		const vector<string>& Answers,
-		const function<bool()>& Action
+		const function<bool(ClientContext* Ctx)>& Action
 	)
 		: Name{ Name }
 		, Answers{ Answers }
@@ -45,7 +48,7 @@ public:
 	~Query() = default;
 
 	void Send();
-	bool Receive(const string& Message);
+	bool Receive(ClientContext* Ctx);
 
 	string GetPrint() const;
 

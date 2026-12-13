@@ -21,11 +21,13 @@ int main(void)
     MessageSender* MsgSender = new MessageSender{};
     QueryManager* QryManager = new QueryManager{};
     CommandManager* CmdManager = new CommandManager{};
+    ChatroomManager* ChrManager = new ChatroomManager{};
 
     bool ShouldInitServer =
         MsgSender->Init(Svr, PktManager) &&
-        QryManager->Init(MsgSender) &&
-        CmdManager->Init(Svr, MsgSender);
+        QryManager->Init(ChrManager, MsgSender) &&
+        CmdManager->Init(Svr, MsgSender) &&
+        ChrManager->Init(MsgSender);
 
     if (ShouldInitServer && Svr->Init(PktManager, MsgSender, QryManager, CmdManager))
     {
@@ -34,6 +36,7 @@ int main(void)
 
     Svr->Exit();
 
+    delete ChrManager;      ChrManager = nullptr;
     delete CmdManager;      CmdManager = nullptr;
     delete QryManager;      QryManager = nullptr;
     delete MsgSender;       MsgSender = nullptr;

@@ -135,6 +135,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Chatroom.cpp" />
+    <ClCompile Include="ChatroomManager.cpp" />
     <ClCompile Include="Command.cpp" />
     <ClCompile Include="CommandManager.cpp" />
     <ClCompile Include="main.cpp" />
@@ -144,6 +146,8 @@
     <ClCompile Include="Server.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Chatroom.h" />
+    <ClInclude Include="ChatroomManager.h" />
     <ClInclude Include="ClientContext.h" />
     <ClInclude Include="Command.h" />
     <ClInclude Include="CommandManager.h" />

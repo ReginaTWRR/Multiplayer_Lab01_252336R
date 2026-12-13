@@ -1,14 +1,15 @@
 #include "QueryManager.h"
 
-bool QueryManager::Init(MessageSender* MsgSender)
+bool QueryManager::Init(ChatroomManager* ChrManager, MessageSender* MsgSender)
 {
 	// Initialise dependencies
-	if (!MsgSender)
+	if (!ChrManager || !MsgSender)
 	{
 		printf("QueryManager: Failed to initialise dependencies.");
 		return false;
 	}
 
+	this->ChrManager = ChrManager;
 	this->MsgSender = MsgSender;
 
 	DefineQueries();
@@ -32,27 +33,28 @@ bool QueryManager::SendQuery(QueryType Type, SOCKET TargetSocket)
 void QueryManager::DefineQueries()
 {
 	Queries = {
-		// Chatroom
+		// Join a chatroom
 		Query{
-			QueryType::Chatroom,
-			"Would you like to join a chatroom or create a new one?",
+			QueryType::ChatroomJoin,
+			"Would you like to join an existing chatroom or create a new one?",
 			{
+				// Join an existing chatroom
 				QueryResponse{
 					"Join Chatroom",
 					{"join", "j"},
-					[this]() -> bool
+					[this](ClientContext* Ctx) -> bool
 					{
-						// TODO: Implement the response for joining a chatroom
-						return false;
+						// TODO: Implement joining an existing chatroom
+						return true;
 					}
 				},
+				// Create a new chatroom
 				QueryResponse{
 					"Create Chatroom",
 					{"create", "c"},
-					[this]() -> bool
+					[this](ClientContext* Ctx) -> bool
 					{
-						// TODO: Implement the response for creating a chatroom
-						return false;
+						return ChrManager->AskNewChatroomName(Ctx);
 					}
 				}
 			}
@@ -60,13 +62,13 @@ void QueryManager::DefineQueries()
 	};
 }
 
-bool QueryManager::ReceiveResponse(const string& Message)
+bool QueryManager::ReceiveResponse(ClientContext* Ctx)
 {
 	bool Result{};
 
 	if (!ActiveQuery) return false;
 
-	Result = ActiveQuery->Receive(Message);
+	Result = ActiveQuery->Receive(Ctx);
 	if (!Result) return false;
 
 	ActiveQuery = nullptr;
