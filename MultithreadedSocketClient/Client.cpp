@@ -149,20 +149,10 @@ DWORD WINAPI Client::RecvThread(void* arg)
 /// </summary>
 void Client::DoRecv()
 {
-	char RawBuffer[BUFSIZ]{};
-	char PacketId[MAX_PACKET_ID_SIZE]{};
-
-	memset(RawBuffer, '\0', BUFSIZ);
-	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
-
-	vector<PacketData> Datas{};
-
 	do
 	{
 		// Process the packet received from the server
-		int RecvResult = PktManager->RecvPacket(
-			ConnectSocket, RawBuffer, Datas, PacketId
-		);
+		int RecvResult = PktManager->RecvPackets(ConnectSocket);
 
 		if (RecvResult > 0)
 		{
@@ -172,7 +162,12 @@ void Client::DoRecv()
 				printf("Message received: ");
 			}
 
-			printf("%s\n", RawBuffer);
+			Packet Pkt{};
+
+			while (PktManager->UsePacket(Pkt))
+			{
+				printf("%s\n", Pkt.RawBuffer.c_str());
+			}
 		}
 		else if (RecvResult == 0)
 		{

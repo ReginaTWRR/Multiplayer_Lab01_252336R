@@ -44,6 +44,7 @@ private:
 
 	// Helper functions
 	void ReportBytesBufferReceived(int MessageSize, char MessageBuffer[]);
+	void ReportBytesBufferReceived(const string& MessageBuffer) const;
 
 	WSADATA     WsaData{};						/// Declare some variables
 	sockaddr_in ServerAddress{};				/// Socket address to be passed to bind

@@ -298,14 +298,6 @@ void Server::DoRecv(int SessionId)
 	SOCKET SessionSocket = SessInfo->Socket;
 	char* SessionMessageBuffer = SessInfo->MessageBuffer;
 
-	char RawBuffer[BUFSIZ]{};
-	char PacketId[MAX_PACKET_ID_SIZE]{};
-
-	memset(RawBuffer, '\0', BUFSIZ);
-	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
-
-	vector<PacketData> Datas{};
-
 	printf(
 		"New thread created for SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
 		SessionId, SessInfo->hThread, SessInfo->dwThreadID
@@ -315,74 +307,71 @@ void Server::DoRecv(int SessionId)
 	{
 		// Receive and echo the message until the peer closes the connection
 		// Process the packet received from the client
-		int RecvResult = PktManager->RecvPacket(
-			SessionSocket, RawBuffer, Datas, PacketId
-		);
+		int RecvResult = PktManager->RecvPackets(SessionSocket);
 
 		if (RecvResult > 0)
 		{
-			// Copy the RawBuffer into Session Buffer
-			EnterCriticalSection(&SessInfo->cs_SessionList);
+			Packet Pkt{};
 
-			memcpy(
-				&SessionMessageBuffer[0],
-				&RawBuffer, RecvResult
-			);
-
-			SessInfo->MessageSize = RecvResult;
-
-			LeaveCriticalSection(&SessInfo->cs_SessionList);
-
-			printf(
-				"Received from SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
-				SessionId, SessInfo->hThread, SessInfo->dwThreadID
-			);
-			
-			ReportBytesBufferReceived(RecvResult, RawBuffer);
-
-			// Check if the raw buffer received is a command or a normal message
-			bool Result{};
-
-			ClientContext* CltContext = new ClientContext{
-				SessionList, SessionId, RawBuffer, strlen(RawBuffer)
-			};
-
-			// The text is a command
-			if (strstr(PacketId, CMD_PACKET_ID))
+			while (PktManager->UsePacket(Pkt))
 			{
-				// Execute the command
-				Command* Cmd = CmdManager->CheckReceivedCommand(CltContext);
+				EnterCriticalSection(&SessInfo->cs_SessionList);
 
-				if (Cmd)
+				// Copy the RawBuffer into SessionMessageBuffer
+				memcpy(
+					&SessionMessageBuffer[0],
+					&Pkt.PacketBuffer, RecvResult
+				);
+
+				SessInfo->MessageSize = RecvResult;
+
+				LeaveCriticalSection(&SessInfo->cs_SessionList);
+
+				printf(
+					"Received from SessionIndex: %d, hThread: %p, ThreadID: %lu\n",
+					SessionId, SessInfo->hThread, SessInfo->dwThreadID
+				);
+
+				ReportBytesBufferReceived(Pkt.PacketBuffer);
+
+				// Check if the raw buffer received is a command or a normal message
+				bool Result{};
+
+				ClientContext* CltContext = new ClientContext{
+					SessionList, SessionId, Pkt.RawBuffer.c_str(), Pkt.RawBuffer.size()
+				};
+
+				// The text is a command
+				if (strstr(Pkt.PacketId.c_str(), CMD_PACKET_ID))
 				{
-					Result = Cmd->Execute(CltContext);
-					if (!Result) break;
+					// Execute the command
+					Command* Cmd = CmdManager->CheckReceivedCommand(CltContext);
+
+					if (Cmd)
+					{
+						Result = Cmd->Execute(CltContext);
+						if (!Result) break;
+					}
 				}
-			}
-			// The text is a message
-			else if (strstr(PacketId, MSG_PACKET_ID))
-			{
-				// Broadcast the message to all clients
-				Result = MsgSender->SendBroadcast(CltContext);
-
-				if (!Result)
+				// The text is a message
+				else if (strstr(Pkt.PacketId.c_str(), MSG_PACKET_ID))
 				{
-					printf("Send failed: %d\n", WSAGetLastError());
+					// Broadcast the message to all clients
+					Result = MsgSender->SendBroadcast(CltContext);
+
+					if (!Result)
+					{
+						printf("Send failed: %d\n", WSAGetLastError());
+						break;
+					}
+				}
+				// The text is not a packet type that the server recognises
+				else
+				{
 					break;
 				}
-			}
-			// The text is not a packet type that the server recognises
-			else
-			{
-				break;
-			}
 
-			delete CltContext;	CltContext = nullptr;
-
-			if (RecvResult == -1)
-			{
-				printf("Recv failed: %d\n", WSAGetLastError());
-				break;
+				delete CltContext;	CltContext = nullptr;
 			}
 		}
 		else if (RecvResult == 0)
@@ -412,4 +401,10 @@ void Server::ReportBytesBufferReceived(int MessageSize, char MessageBuffer[])
 		"Buffer received: %s\n",
 		MessageBuffer
 	);
+}
+
+void Server::ReportBytesBufferReceived(const string& MessageBuffer) const
+{
+	printf("Bytes received: %d\n", MessageBuffer.size());
+	printf("Buffer received: %s\n", MessageBuffer.c_str());
 }

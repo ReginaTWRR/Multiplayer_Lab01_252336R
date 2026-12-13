@@ -41,57 +41,83 @@ int PacketManager::SendPacket(
 }
 
 /// <summary>
-/// Function to recv packets sent over.
+/// Function to recv packets sent over from other sockets.
 /// </summary>
 /// <param name="RecvSocket">(in)</param>
-/// <param name="RawBuffer">(out)</param>
-/// <param name="Datas">(out)</param>
-/// <param name="PacketId">(out)</param>
 /// <returns>The total length of what was received. If any error, return -1.</returns>
-int PacketManager::RecvPacket(
-	SOCKET RecvSocket,
-	char RawBuffer[], vector<PacketData>& Datas, char PacketId[]
-)
+int PacketManager::RecvPackets(SOCKET RecvSocket)
 {
 	int RecvResult{}, PcktResult{};
 
 	if (RecvSocket == INVALID_SOCKET) return -1;
 
-	char PacketBuffer[BUFSIZ]{};	// For receving a packet
+	memset(RecvBuffer, '\0', BUFSIZ);
 
-	RecvResult = recv(RecvSocket, PacketBuffer, BUFSIZ - 1, 0);
+	// Recv incoming data continuously (This function should be called in a loop)
+	RecvResult = recv(RecvSocket, RecvBuffer, BUFSIZ - 1, 0);
 	if (RecvResult <= 0) return RecvResult;
 
-	PacketBuffer[RecvResult] = '\0';	// Null-terminate to indicate end
+	RecvBuffer[RecvResult] = '\0';	// Null-terminate to indicate end
 
-	int PacketIdLength{}, PacketDataLength{};
+	// Look for '<' and '>', indicating the start and end of packets
+	const char* Pos = RecvBuffer;
 
-	// Decode the packet
-	char DataBuffer[BUFSIZ]{};	// For parsing data
-	memset(DataBuffer, '\0', BUFSIZ);
+	while (*Pos != '\0')
+	{
+		// Check if we should start a new packet
+		if (*Pos == '<')
+		{
+			if (!CurrentPacket)
+			{
+				// Create a new packet internally and store a reference to it
+				CurrentPacket = new Packet{};
+			}
+		}
+		// Check if we should end a packet
+		else if (*Pos == '>')
+		{
+			if (CurrentPacket)
+			{
+				// Push the '>' back into the CurrentPacket
+				CurrentPacket->PacketBuffer.push_back(*Pos);
 
-	memset(PacketId, '\0', MAX_PACKET_ID_SIZE);
+				// Push the CurrentPacket back into the RawPackets vector
+				RawPackets.push_back(*CurrentPacket);
 
-	PcktResult = DecodeData(
-		PacketBuffer, PacketId, PacketIdLength, DataBuffer, PacketDataLength
-	);
-	if (PcktResult == -1) return -1;
+				// Set CurrentPacket back to nullptr, we can track a new packet
+				CurrentPacket = nullptr;
+			}
+		}
 
-	// Parse data from the packet
-	PcktResult = ParseData(DataBuffer, Datas);
-	if (PcktResult == -1) return -1;
+		// Push the current character back into the CurrentPacket
+		if (CurrentPacket)
+		{
+			CurrentPacket->PacketBuffer.push_back(*Pos);
+		}
+	}
 
-	// Update the RawBuffer with the unformatted text
-	string Value{};
-	if (!FindValueByName(Datas, TXT_DATA_NAME, Value)) return -1;
-
-	size_t RawBufferLength = strlen(RawBuffer);
-	if (Value.size() >= RawBufferLength) return -1;
-
-	const char* ValueChar = Value.c_str();
-	memcpy_s(RawBuffer, RawBufferLength, ValueChar, strlen(ValueChar));
+	// Process the complete packets that we have received
+	ProcessPackets();
 
 	return RecvResult;
+}
+
+/// <summary>
+/// Function to read and erase a processed packet.
+/// </summary>
+/// <param name="Pkt">(out)</param>
+/// <returns> True if success. If any error, return false.</returns>
+bool PacketManager::UsePacket(Packet& Pkt)
+{
+	if (ProcessedPackets.empty()) return false;
+
+	// Get the first item in the ProcessedPackets vector
+	Pkt = ProcessedPackets[0];
+
+	// Remove it from the vector
+	ProcessedPackets.erase(ProcessedPackets.begin());
+
+	return true;
 }
 
 /// <summary>
@@ -323,9 +349,10 @@ int PacketManager::DecodeData(
 	PacketIdLength = PacketDataLength = 0;
 
 	int PacketLength = (int)strlen(Packet);
+
 	if (
 		PacketLength < 8 || Packet[0] != '<' ||
-		Packet[PacketLength - 2] != '>'	// Last character is a \n
+		Packet[PacketLength - 1] != '>'	// Last character is a \n
 	) return -1;	// "<X 000>" is the smallest
 
 	// 1. Packet ID: From after '>' up to the first space.
@@ -356,6 +383,69 @@ int PacketManager::DecodeData(
 	// Set all the data before returning
 	memcpy(PacketId, &Packet[1], IdLength);
 	PacketId[IdLength] = '\0';
+
+	memcpy(PacketData, &Packet[Pos], DataLength);
+	PacketData[DataLength] = '\0';
+
+	PacketIdLength = IdLength;
+	PacketDataLength = DataLength;
+
+	return DataLength;
+}
+
+/// <summary>
+/// Decode the received packet and pick up PacketID and PacketData from Packet.
+/// </summary>
+/// <param name="Packet">(in): The original packet which is received from the network.</param>
+/// <param name="PacketId">(out): The packet ID code from the packet.</param>
+/// <param name="PacketIdLength">(out): The length of the PacketID.</param>
+/// <param name="PacketData">(out): The data string part of the packet data.</param>
+/// <param name="PacketDataLength">(out): The length of the PacketData.</param>
+/// <returns>The total length of the data. If any error, return -1.</returns>
+int PacketManager::DecodeData(
+	const string& Packet,
+	string& PacketId, int& PacketIdLength,
+	char PacketData[], int& PacketDataLength
+) const
+{
+	PacketIdLength = PacketDataLength = 0;
+
+	int PacketLength = int(Packet.size());
+
+	if (
+		PacketLength < 8 || Packet[0] != '<' ||
+		Packet[-1] != '>'
+	) return -1;	// "<X 000>" is the smallest
+
+	// 1. Packet ID: From after '>' up to the first space
+	int Pos = 1;
+
+	while (Pos < PacketLength && Packet[Pos] != ' ')
+	{
+		++Pos;
+	}
+
+	// Verify that the Packet ID is valid
+	int IdLength = Pos - 1;
+
+	if (
+		IdLength <= 0 || IdLength > (int)MAX_PACKET_ID_SIZE
+		|| Pos + 5 > PacketLength
+	) return -1;
+
+	// 2. Size: The 3 characters after the ID, followed by a space.
+	if (Packet[Pos + 4] != ' ') return -1;	// Check that it is 3 digits
+
+	int Size = atoi(&Packet[Pos + 1]);	// atoi stops at the space
+
+	Pos += 5;
+
+	// 3. Data: Everything between the size and the trailer must be exactly Size characters.
+	int DataLength = (PacketLength - 1) - Pos;
+	if (DataLength != Size || DataLength >= BUFSIZ) return -1;	// Verify the data length
+
+	// Set all the data before returning
+	PacketId = string(&Packet[1], IdLength);
 
 	memcpy(PacketData, &Packet[Pos], DataLength);
 	PacketData[DataLength] = '\0';
@@ -450,6 +540,46 @@ void PacketManager::TestInput()
 	{
 		printf("PacketManager: Failed to decode data.\n");
 	}
+}
+
+/// <summary>
+/// Function to process complete packets received from the stream.
+/// </summary>
+/// <returns>The number of packets processed. If any error, return -1.</returns>
+int PacketManager::ProcessPackets()
+{
+	int Result{};
+
+	char DataBuffer[BUFSIZ]{};	// For parsing data
+
+	// Loop through the Packets vector that we have received, the goal is to fill in
+	// their remaining data i.e. PacketId, RawBuffer, and Datas
+	for (Packet& RawPacket : RawPackets)
+	{
+		int PacketIdLength{}, PacketDataLength{};
+		memset(DataBuffer, '\0', BUFSIZ);
+
+		// Decode the packet
+		Result = DecodeData(
+			RawPacket.PacketBuffer, RawPacket.PacketId, PacketIdLength, DataBuffer, PacketDataLength
+		);
+		
+		if (Result == -1) return Result;
+
+		// Parse data from the packet
+		Result = ParseData(DataBuffer, RawPacket.Datas);
+		if (Result == -1) return Result;
+
+		// Update the RawBuffer with the unformatted text
+		Result = FindValueByName(RawPacket.Datas, TXT_DATA_NAME, RawPacket.RawBuffer);
+		if (Result == -1) return Result;
+	}
+
+	// Clear the RawPackets vector after we have processed all the packets inside
+	RawPackets.clear();
+
+	// Return the size of ProcessedPackets
+	return ProcessedPackets.size();
 }
 
 int PacketManager::GetData(
