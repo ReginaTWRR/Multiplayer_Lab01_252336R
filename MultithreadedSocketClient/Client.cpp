@@ -166,7 +166,7 @@ void Client::DoRecv()
 
 			while (PktManager->UsePacket(Pkt))
 			{
-				printf("%s\n", Pkt.RawBuffer.c_str());
+				printf("<%s>\n", Pkt.RawBuffer.c_str());
 			}
 		}
 		else if (RecvResult == 0)

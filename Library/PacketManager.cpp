@@ -81,11 +81,11 @@ int PacketManager::RecvPackets(SOCKET RecvSocket)
 				// Push the '>' back into the CurrentPacket
 				CurrentPacket->PacketBuffer.push_back(*Pos);
 
-				// Push the CurrentPacket back into the RawPackets vector
+				// Copy the CurrentPacket into the RawPackets vector
 				RawPackets.push_back(*CurrentPacket);
 
-				// Set CurrentPacket back to nullptr, we can track a new packet
-				CurrentPacket = nullptr;
+				// Delete CurrentPacket
+				delete CurrentPacket;	CurrentPacket = nullptr;
 			}
 		}
 
@@ -94,6 +94,8 @@ int PacketManager::RecvPackets(SOCKET RecvSocket)
 		{
 			CurrentPacket->PacketBuffer.push_back(*Pos);
 		}
+
+		++Pos;
 	}
 
 	// Process the complete packets that we have received
@@ -135,7 +137,7 @@ int PacketManager::AddData(char Buffer[], const char DataName[], const int Value
 	if (BufferLength >= BUFSIZ) return -1;
 
 	size_t RemainingBuffer = BUFSIZ - BufferLength;
-	string FormatString = BufferLength != 0 ? " %s=%d" : "%s=%d";
+	string FormatString = BufferLength ? " %s=%d" : "%s=%d";
 
 	// snprintf prints the specified string till the specified length in the
 	// specified format. In this case, we are writing the data value pair to the
@@ -155,13 +157,22 @@ int PacketManager::AddData(char Buffer[], const char DataName[], const int Value
 	return (int)strlen(Buffer);	// Return the new strlen
 }
 
+/// <summary>
+/// Append the DataName and Value into the Buffer.
+/// e.g. Buffer output: "ATT=65 DEF=50 DEX=60 HP=92 MSG="Your Status"
+/// </summary>
+/// <param name="Buffer">(out): The return buffer after adding the data and value.</param>
+/// <param name="DataName">(in): The name of the data which we want to add in.</param>
+/// <param name="Value">(in): The data value which we want to add in.</param>
+/// <returns>The total length of the packet inside the Buffer.
+/// If any error, the function will return -1.</returns>
 int PacketManager::AddData(char Buffer[], const char DataName[], const char Value[])
 {
 	size_t BufferLength = strlen(Buffer);
 	if (BufferLength >= BUFSIZ) return -1;
 
 	size_t RemainingBuffer = BUFSIZ - BufferLength;
-	string FormatString = BufferLength != 0 ? " %s=\"%s\"" : "%s=\"%s\"";
+	string FormatString = BufferLength ? " %s=\"%s\"" : "%s=\"%s\"";
 
 	int Written = snprintf(
 		&Buffer[BufferLength],
@@ -194,11 +205,11 @@ int PacketManager::AddData(char Buffer[], const vector<PacketData>& Datas)
 	{
 		if (Data.Type == DataType::String)
 		{
-			Result = AddData(Buffer, Data.Name, Data.Value);
+			Result = AddData(Buffer, Data.Name.c_str(), Data.Value.c_str());
 		}
 		else if (Data.Type == DataType::Number)
 		{
-			Result = AddData(Buffer, Data.Name, atoi(Data.Value));
+			Result = AddData(Buffer, Data.Name.c_str(), atoi(Data.Value.c_str()));
 		}
 
 		if (Result == -1) return -1;
@@ -260,8 +271,6 @@ int PacketManager::ParseData(
 /// <returns>The total length of the buffer. If any error, return -1.</returns>
 int PacketManager::ParseData(char Buffer[], vector<PacketData>& Datas)
 {
-	int Result{};
-
 	if (Buffer[0] == '\0') return -1;
 	if (Buffer[0] == '<' || Buffer[0] == ' ') return -1;
 
@@ -284,15 +293,16 @@ int PacketManager::ParseData(char Buffer[], vector<PacketData>& Datas)
 			DataName.push_back(*Pos++);
 		}
 
+		if (*Pos != '=') return -1;	// Invalid, no equal sign
+
 		// Skip the equal sign
 		++Pos;
 
 		// Get the data value
-		Result = GetData(Pos, DataString, DataType);
-		if (Result == -1) return -1;
+		GetData(Pos, DataString, DataType);
 
 		// Push our values into the Datas vector
-		Datas.push_back(PacketData{ DataName.c_str(), DataString.c_str(), DataType });
+		Datas.push_back(PacketData{ DataName, DataString, DataType });
 	}
 
 	return (int)strlen(Buffer);
@@ -408,16 +418,14 @@ int PacketManager::DecodeData(
 	char PacketData[], int& PacketDataLength
 ) const
 {
-	PacketIdLength = PacketDataLength = 0;
-
-	int PacketLength = int(Packet.size());
+	int PacketLength = int(Packet.size());	// Note: size() excludes '\0'
 
 	if (
-		PacketLength < 8 || Packet[0] != '<' ||
-		Packet[-1] != '>'
-	) return -1;	// "<X 000>" is the smallest
+		PacketLength < 7 || Packet[0] != '<' ||
+		Packet[PacketLength - 1] != '>'
+	) return -1;	// "<X 000>" is the smallest (7 characters excluding '\0')
 
-	// 1. Packet ID: From after '>' up to the first space
+	// 1. Packet ID: From after '<' up to the first space.
 	int Pos = 1;
 
 	while (Pos < PacketLength && Packet[Pos] != ' ')
@@ -433,14 +441,15 @@ int PacketManager::DecodeData(
 		|| Pos + 5 > PacketLength
 	) return -1;
 
-	// 2. Size: The 3 characters after the ID, followed by a space.
+	// 2. Size: The 3 characters after the ID, followed by a space. It is the size
+	// that the packet claims to have.
 	if (Packet[Pos + 4] != ' ') return -1;	// Check that it is 3 digits
 
 	int Size = atoi(&Packet[Pos + 1]);	// atoi stops at the space
 
 	Pos += 5;
 
-	// 3. Data: Everything between the size and the trailer must be exactly Size characters.
+	// 3. Data: Everything between the size and the end trailer must be exactly Size characters.
 	int DataLength = (PacketLength - 1) - Pos;
 	if (DataLength != Size || DataLength >= BUFSIZ) return -1;	// Verify the data length
 
@@ -456,6 +465,13 @@ int PacketManager::DecodeData(
 	return DataLength;
 }
 
+/// <summary>
+/// Function to find a certain data value by its name.
+/// </summary>
+/// <param name="Datas">(in)</param>
+/// <param name="Name">(in)</param>
+/// <param name="Value">(out)</param>
+/// <returns></returns>
 bool PacketManager::FindValueByName(
 	const vector<PacketData>& Datas, const string& Name, string& Value
 )
@@ -548,14 +564,14 @@ void PacketManager::TestInput()
 /// <returns>The number of packets processed. If any error, return -1.</returns>
 int PacketManager::ProcessPackets()
 {
-	int Result{};
-
 	char DataBuffer[BUFSIZ]{};	// For parsing data
 
 	// Loop through the Packets vector that we have received, the goal is to fill in
 	// their remaining data i.e. PacketId, RawBuffer, and Datas
 	for (Packet& RawPacket : RawPackets)
 	{
+		int Result{};
+
 		int PacketIdLength{}, PacketDataLength{};
 		memset(DataBuffer, '\0', BUFSIZ);
 
@@ -564,15 +580,18 @@ int PacketManager::ProcessPackets()
 			RawPacket.PacketBuffer, RawPacket.PacketId, PacketIdLength, DataBuffer, PacketDataLength
 		);
 		
-		if (Result == -1) return Result;
+		if (Result == -1) continue;
 
 		// Parse data from the packet
 		Result = ParseData(DataBuffer, RawPacket.Datas);
-		if (Result == -1) return Result;
+		if (Result == -1) continue;
 
 		// Update the RawBuffer with the unformatted text
 		Result = FindValueByName(RawPacket.Datas, TXT_DATA_NAME, RawPacket.RawBuffer);
-		if (Result == -1) return Result;
+		if (Result == -1) continue;
+
+		// Push the RawPacket back into ProcessedPackets
+		ProcessedPackets.push_back(RawPacket);
 	}
 
 	// Clear the RawPackets vector after we have processed all the packets inside
@@ -611,12 +630,17 @@ int PacketManager::GetData(
 	return GetData(Pos, DataString, DataType);
 }
 
+/// <summary>
+/// Function to get the data value from a packet.
+/// </summary>
+/// <param name="Pos">(inout)</param>
+/// <param name="DataString">(out)</param>
+/// <param name="DataType">(out)</param>
+/// <returns>The parsed number, or 0 if the value is a string.</returns>
 int PacketManager::GetData(
-	const char Packet[], string& DataString, DataType& DataType
+	const char*& Pos, string& DataString, DataType& DataType
 )
 {
-	const char* Pos = Packet;
-
 	// Quoted string: Copy up to the closing quote, spaces included.
 	if (*Pos == '"')
 	{
@@ -626,6 +650,8 @@ int PacketManager::GetData(
 		{
 			DataString.push_back(*Pos++);
 		}
+
+		++Pos;	// Skip the last quote
 
 		DataType = DataType::String;
 	}

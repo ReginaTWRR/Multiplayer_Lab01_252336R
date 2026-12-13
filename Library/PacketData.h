@@ -9,8 +9,8 @@
 // Link with ws2_32.lib
 #pragma comment(lib, "Ws2_32.lib")
 
-#include <vector>
-using std::vector;
+#include <string>
+using std::string;
 
 constexpr size_t MAX_PACKET_ID_SIZE = 7;	// 6 chars + null terminator
 
@@ -22,12 +22,7 @@ enum class DataType
 
 struct PacketData
 {
-	const char* Name{ nullptr };
-	const char* Value{ nullptr };
+	string Name{};
+	string Value{};
 	DataType Type{};
-
-	PacketData(const char* Name, const char* Value, DataType Type)
-		: Name{ Name }, Value{ Value }, Type{ Type }
-	{
-	}
 };

@@ -42,8 +42,8 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
     string BroadcastedMessage = string(
         Ctx->MessageBuffer, Ctx->MessageBufferLength
     );
-    string BroadcastMessage = "<CHAT: [" + to_string(SenderSocket) +
-                                "] " + BroadcastedMessage + ">\n";
+    string BroadcastMessage = "CHAT: [" + to_string(SenderSocket) +
+                                "] " + BroadcastedMessage;
 
     int Result{};
 
@@ -54,7 +54,7 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
     if (!IsSuccess)
     {
         // Send the failure message
-        SendAMessage(SenderSocket, "<Failed to send broadcast.>\n");
+        SendAMessage(SenderSocket, "Failed to send broadcast.");
     }
 
     return IsSuccess;
@@ -73,15 +73,15 @@ bool MessageSender::SendWhisper(ClientContext* Ctx)
         string(Ctx->MessageBuffer, Ctx->MessageBufferLength), Parts
     ))
     {
-        SendAMessage(SenderSocket, "<Failed to whisper.>\n");
+        SendAMessage(SenderSocket, "Failed to whisper.");
         return false;
     }
 
     SOCKET TargetSocket = Parts.TargetSocket;
     const string* WhisperedMessage = &Parts.Message;
 
-    string WhisperMessage = "<Sender " + to_string(SenderSocket) +
-                            " sent: " + *WhisperedMessage + "\n";
+    string WhisperMessage = "Sender " + to_string(SenderSocket) +
+                            " sent: " + *WhisperedMessage;
 
     // Check whether we have sent the whisper message successfully
     bool IsSuccess = (
@@ -95,12 +95,12 @@ bool MessageSender::SendWhisper(ClientContext* Ctx)
     if (IsSuccess)
     {
         // Send the success message
-        ResultMessage = "<Message sent to " + to_string(TargetSocket) + ">\n";
+        ResultMessage = "Message sent to " + to_string(TargetSocket) + ".";
     }
     else
     {
         // Send the failure message
-        ResultMessage = "<Failed to whisper to " + to_string(TargetSocket) + ">\n";
+        ResultMessage = "Failed to whisper to " + to_string(TargetSocket) + ".";
     }
 
     SendAMessage(SenderSocket, ResultMessage);
@@ -147,12 +147,12 @@ bool MessageSender::SendQuit(ClientContext* Ctx)
     SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
 
     // Send the server's approval message to the sender
-    string ResultMessage = "<Request approved, quitting the server...>\n";
+    string ResultMessage = "Request approved, quitting the server...";
     SendAMessage(SenderSocket, ResultMessage);
 
     // Let other clients know that someone has just left
-    string QuitMessage = "<[" + to_string(SenderSocket) +
-                            "] has left the server. Goodbye!>\n";
+    string QuitMessage = "[" + to_string(SenderSocket) +
+                            "] has left the server. Goodbye!";
     SendABroadcast(Ctx->SessionList, QuitMessage);
 
     return false;
@@ -192,9 +192,9 @@ int MessageSender::SendABroadcast(const SessionInfo* SessionList, const string& 
 
 int MessageSender::SendWelcome(SOCKET ClientSocket)
 {
-    string WelcomeMessage = "<Welcome to my Multithreaded Server! "
+    string WelcomeMessage = "Welcome to my Multithreaded Server! "
                             "Your Session ID is [" + to_string(ClientSocket) +
-                            "]. Type /help for a list of available commands.>\n";
+                            "]. Type /help for a list of available commands.";
 
     return SendAMessage(ClientSocket, WelcomeMessage);
 }
@@ -219,8 +219,8 @@ int MessageSender::SendInfoNotice(
         if (CurrentSocket == ClientSocket) continue;
 
         // Send a message to the new client listing other clients already in the server
-        InfoMessage = "<Already connected client with Session ID [" +
-                        to_string(CurrentSocket) + "]>\n";
+        InfoMessage = "Already connected client with Session ID [" +
+                        to_string(CurrentSocket) + "].";
 
         Result = SendAMessage(ClientSocket, InfoMessage);
 
@@ -232,8 +232,8 @@ int MessageSender::SendInfoNotice(
         WasInfoMessageSent = true;
 
         // Send a message to all other clients to inform them of the new client
-        NoticeMessage = "<New client has connected. Session ID is [" +
-            to_string(ClientSocket) + "]>\n";
+        NoticeMessage = "New client has connected. Session ID is [" +
+            to_string(ClientSocket) + "].";
 
         Result = SendAMessage(CurrentSocket, NoticeMessage);
 
@@ -246,8 +246,8 @@ int MessageSender::SendInfoNotice(
     // If the new client joined an empty server, send a message to acknowledge that
     if (!WasInfoMessageSent)
     {
-        InfoMessage = "<No other connected clients. "
-                        "Invite a friend to join the server!>\n";
+        InfoMessage = "No other connected clients. "
+                        "Invite a friend to join the server!";
 
         if (SendAMessage(ClientSocket, InfoMessage) == SOCKET_ERROR)
         {

@@ -2,6 +2,7 @@
 // parse, and are processed correctly.
 #pragma once
 
+#include "Packet.h"
 #include "PacketData.h"
 
 #include <string>
@@ -15,15 +16,6 @@ constexpr const char* CMD_PACKET_ID = "CMD";
 constexpr const char* MSG_PACKET_ID = "MSG";
 
 constexpr const char* TXT_DATA_NAME = "TXT";
-
-struct Packet
-{
-	string PacketBuffer{};	// The original form that the packet was received in
-	string PacketId{};
-	string RawBuffer{};		// The raw data entered from the other side, after processing the packet
-
-	vector<PacketData> Datas;
-};
 
 class PacketManager
 {
@@ -79,7 +71,7 @@ private:
 		const char Packet[],
 		const char DataName[], string& DataString, DataType& DataType
 	);
-	int GetData(const char Packet[], string& DataString, DataType& DataType);
+	int GetData(const char*& Pos, string& DataString, DataType& DataType);
 
 	char RecvBuffer[BUFSIZ]{};		// For receiving a buffer over the stream
 

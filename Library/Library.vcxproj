@@ -148,6 +148,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Packet.h" />
     <ClInclude Include="PacketData.h" />
     <ClInclude Include="PacketManager.h" />
   </ItemGroup>
