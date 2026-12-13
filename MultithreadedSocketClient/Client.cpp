@@ -1,16 +1,16 @@
 #include "Client.h"
 
-bool Client::Init(PacketManager* PktManager, ConsolePrinter* ConPrinter)
+bool Client::Init(PacketManager* PktManager, ConsoleController* ConController)
 {
 	// Initialise dependencies
-	if (!PktManager || !ConPrinter)
+	if (!PktManager || !ConController)
 	{
 		printf("Client: Failed to initialise dependencies.");
 		return false;
 	}
 
 	this->PktManager = PktManager;
-	this->ConPrinter = ConPrinter;
+	this->ConController = ConController;
 
 	// Return value for function result
 	int Result{};
@@ -166,12 +166,12 @@ void Client::DoRecv()
 
 			while (PktManager->UsePacket(Pkt))
 			{
-				printf("<%s>\n", Pkt.RawBuffer.c_str());
+				printf("<%s>\n\n", Pkt.RawBuffer.c_str());
 			}
 		}
 		else if (RecvResult == 0)
 		{
-			ConPrinter->SlowPrint("<Disconnected from server.>\n");
+			ConController->SlowPrint("<Disconnected from server.>\n");
 			break;
 		}
 		else

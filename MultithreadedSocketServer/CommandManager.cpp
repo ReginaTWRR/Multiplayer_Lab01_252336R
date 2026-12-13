@@ -67,7 +67,7 @@ void CommandManager::DefineCommands()
 
 string CommandManager::GetHelpMenuPrint()
 {
-	string Print = "***** Help Menu *****\n\n";
+	string Print = "\n***** Help Menu *****\n\n";
 
 	for (const Command& Cmd : Commands)
 	{

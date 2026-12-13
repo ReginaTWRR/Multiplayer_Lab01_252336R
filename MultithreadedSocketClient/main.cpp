@@ -8,17 +8,17 @@ int main(void)
     Client* Clt = new Client{};
 
     PacketManager* PktManager = new PacketManager{};
-    ConsolePrinter* ConPrinter = new ConsolePrinter{};
+    ConsoleController* ConController = new ConsoleController{};
 
-    if (Clt->Init(PktManager, ConPrinter))
+    if (Clt->Init(PktManager, ConController))
     {
         Clt->Run();
     }
 
     Clt->Exit();
 
-    delete ConPrinter;
-    delete Clt;
+    delete ConController;   ConController = nullptr;
+    delete Clt;             Clt = nullptr;
 
     return 0;
 }

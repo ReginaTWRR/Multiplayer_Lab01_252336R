@@ -14,7 +14,7 @@
 #pragma comment(lib, "Ws2_32.lib")
 
 #include "PacketManager.h"
-#include "ConsolePrinter.h"
+#include "ConsoleController.h"
 
 #define DEFAULT_BUFLEN 1024
 #define DEFAULT_PORT   7890
@@ -25,7 +25,7 @@ public:
 	Client() = default;
 	~Client() = default;
 
-	bool Init(PacketManager* PktManager, ConsolePrinter* ConPrinter);
+	bool Init(PacketManager* PktManager, ConsoleController* ConController);
 	void Run();
 	void Exit() const;
 
@@ -43,7 +43,7 @@ private:
 	DWORD       dwThreadID{};
 
 	PacketManager* PktManager{ nullptr };
-	ConsolePrinter* ConPrinter{ nullptr };
+	ConsoleController* ConController{ nullptr };
 
 	bool IsDebugging{ false };
 };

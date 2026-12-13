@@ -16,8 +16,14 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UDPServer", "UDP_Server\UDPServer.vcxproj", "{BCC1304B-7CDD-4F17-AA5D-5CD1EB0430B4}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MultithreadedSocketServer", "MultithreadedSocketServer\MultithreadedSocketServer.vcxproj", "{F7AE1281-A158-4C80-8675-00A2387277DE}"
+	ProjectSection(ProjectDependencies) = postProject
+		{69DBD8DA-20A7-47C3-9DA3-09D3A0A78523} = {69DBD8DA-20A7-47C3-9DA3-09D3A0A78523}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MultithreadedSocketClient", "MultithreadedSocketClient\MultithreadedSocketClient.vcxproj", "{EA049C8F-9C99-4900-BA49-ED0B48FF98C7}"
+	ProjectSection(ProjectDependencies) = postProject
+		{69DBD8DA-20A7-47C3-9DA3-09D3A0A78523} = {69DBD8DA-20A7-47C3-9DA3-09D3A0A78523}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Library", "Library\Library.vcxproj", "{69DBD8DA-20A7-47C3-9DA3-09D3A0A78523}"
 EndProject

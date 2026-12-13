@@ -112,13 +112,13 @@ bool MessageSender::SendUserList(ClientContext* Ctx)
 {
     SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
 
-    string Message = "***** User List *****\n\n";
+    string Message = "\n***** User List *****\nTotal: " +
+                        to_string(Svr->GetClientCount()) + "\n\n";
 
     // Loop through all connected clients and print out their SessionIds
     for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
     {
         SOCKET CurrentSocket = Ctx->SessionList[i].Socket;
-
         if (CurrentSocket == INVALID_SOCKET) continue;
         
         Message += "      [" + to_string(CurrentSocket) + "]";

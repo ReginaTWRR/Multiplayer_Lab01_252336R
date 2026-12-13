@@ -35,6 +35,9 @@ public:
 
 	int IsSocketConnected(SOCKET Socket) const;
 
+	// Getters
+	int GetClientCount() const;
+
 private:
 	int AddNewSession(SOCKET NewSocket);
 	void CloseSession(int SessionID);
@@ -54,6 +57,8 @@ private:
 	int         ClientAddressLen{};				/// Length for sockaddr_in.
 
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
+
+	int ClientCount{ 0 };	// Track the number of clients currently connected
 
 	PacketManager* PktManager{ nullptr };
 	CommandManager* CmdManager{ nullptr };

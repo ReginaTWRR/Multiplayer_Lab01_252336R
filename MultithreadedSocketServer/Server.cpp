@@ -222,6 +222,11 @@ int Server::IsSocketConnected(SOCKET Socket) const
 	return -1;
 }
 
+int Server::GetClientCount() const
+{
+	return ClientCount;
+}
+
 int Server::AddNewSession(SOCKET NewSocket)
 {
 	int SessionId{};
@@ -241,6 +246,7 @@ int Server::AddNewSession(SOCKET NewSocket)
 			SessInfo->MessageSize = 0;
 
 			// More information for Session
+			++ClientCount;
 
 			return SessionId;
 		}
@@ -269,6 +275,8 @@ void Server::CloseSession(int SessionId)
 	// Reset the structure data
 	memset(SessInfo, '\0', sizeof(struct SessionInfo));
 	SessInfo->Socket = INVALID_SOCKET;
+
+	--ClientCount;
 }
 
 /// <summary>
@@ -405,6 +413,6 @@ void Server::ReportBytesBufferReceived(int MessageSize, char MessageBuffer[])
 
 void Server::ReportBytesBufferReceived(const string& MessageBuffer) const
 {
-	printf("Bytes received: %d\n", MessageBuffer.size());
+	printf("Bytes received: %zu\n", MessageBuffer.size());
 	printf("Buffer received: %s\n", MessageBuffer.c_str());
 }

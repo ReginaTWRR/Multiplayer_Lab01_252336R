@@ -598,7 +598,7 @@ int PacketManager::ProcessPackets()
 	RawPackets.clear();
 
 	// Return the size of ProcessedPackets
-	return ProcessedPackets.size();
+	return (int)ProcessedPackets.size();
 }
 
 int PacketManager::GetData(
