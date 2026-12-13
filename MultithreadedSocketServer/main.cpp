@@ -2,6 +2,11 @@
 // Simple multithreaded socket server.
 //
 
+// For detecting memory leaks
+#define _CRTDBG_MAP_ALLOC
+#include <stdlib.h>
+#include <crtdbg.h>
+
 #include <iostream>
 
 #include "Server.h"
@@ -29,7 +34,9 @@ int main(void)
 
     delete MsgSender;       MsgSender = nullptr;
     delete CmdManager;      CmdManager = nullptr;
+    delete PktManager;      PktManager = nullptr;
     delete Svr;             Svr = nullptr;
 
+    _CrtDumpMemoryLeaks();
     return 0;
 }

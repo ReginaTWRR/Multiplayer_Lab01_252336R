@@ -1,6 +1,11 @@
 ///------------------------------
 /// Multithread Socket Client
 
+// For detecting memory leaks
+#define _CRTDBG_MAP_ALLOC
+#include <stdlib.h>
+#include <crtdbg.h>
+
 #include "Client.h"
 
 int main(void)
@@ -18,7 +23,9 @@ int main(void)
     Clt->Exit();
 
     delete ConController;   ConController = nullptr;
+    delete PktManager;      PktManager = nullptr;
     delete Clt;             Clt = nullptr;
 
+    _CrtDumpMemoryLeaks();
     return 0;
 }

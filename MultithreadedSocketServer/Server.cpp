@@ -1,4 +1,5 @@
 #include "Server.h"
+#include <conio.h>
 
 bool Server::Init(
 	PacketManager* PktManager, CommandManager* CmdManager, MessageSender* MsgSender
@@ -95,13 +96,41 @@ bool Server::Init(
 
 void Server::Run()
 {
+	int Result{};
 	int SessionId{};
+
+	// Create a socket for accepting incoming requests
+	printf("Waiting for client to connect... (Press ESC to quit)\n");
 
 	// Main loop
 	do
 	{
-		// Create a socket for accepting incoming requests
-		printf("Waiting for client to connect...\n");
+		// Check if we should exit the program
+		if (_kbhit())
+		{
+			char key = _getch();
+			if (key == 0x1b) break;
+		}
+
+		// Filter client sockets to see which ones are ready to read and write
+		FD_ZERO(&ReadFds);
+		FD_SET(ListenSocket, &ReadFds);
+
+		Timeout.tv_sec = 5.f;
+		Timeout.tv_usec = 0.f;
+
+		Result = select(0, &ReadFds, nullptr, nullptr, &Timeout);
+
+		if (Result == 0)
+		{
+			// So that we can check the ESC key again
+			continue;
+		}
+		else if (Result == SOCKET_ERROR)
+		{
+			printf("Select failed with error: %d\n", WSAGetLastError());
+			break;
+		}
 
 		ClientAddressLen = sizeof(ClientAddress);
 
@@ -144,7 +173,7 @@ void Server::Run()
 		);
 
 		// Send the initiation message to the client
-		int Result = MsgSender->SendInitiation(SessionList, ClientSocket);
+		Result = MsgSender->SendInitiation(SessionList, ClientSocket);
 
 		if (Result == SOCKET_ERROR)
 		{
@@ -173,6 +202,31 @@ void Server::Run()
 			delete Ctx;
 		}
 	} while (1);
+
+	// Close the connected clients
+	HANDLE HThreads[MAX_SESSION_LIMIT]{};	// For collecting the client threads
+
+	for (int i = 0; i < MAX_SESSION_LIMIT; ++i)
+	{
+		HThreads[i] = SessionList[i].hThread;
+
+		SOCKET CurrentSocket = SessionList[i].Socket;
+		if (CurrentSocket == INVALID_SOCKET) continue;
+
+		shutdown(CurrentSocket, SD_BOTH);	// Disable sends and recvs on this socket
+	}
+
+	for (HANDLE HThread : HThreads)
+	{
+		if (HThread)
+		{
+			// Wait for the thread to be ready to be closed (i.e. In its signaled state)
+			// INFINITE means the function will return only when the object is signaled
+			WaitForSingleObject(HThread, INFINITE);
+
+			CloseHandle(HThread);
+		}
+	}
 }
 
 void Server::Exit() const
@@ -202,8 +256,8 @@ bool Server::RequestCloseClient(ClientContext* Ctx)
 	// Send quit message to clients
 	MsgSender->SendQuit(Ctx);
 
-	// Disable sends and receives on this socket (CloseSession() is called on
-	// the DoRecv() thread)
+	// Disable sends and recvs on this socket (CloseSession() is called on the
+	// DoRecv() thread)
 	shutdown(SenderSocket, SD_BOTH);
 
 	return true;
@@ -328,7 +382,7 @@ void Server::DoRecv(int SessionId)
 				// Copy the RawBuffer into SessionMessageBuffer
 				memcpy(
 					&SessionMessageBuffer[0],
-					&Pkt.PacketBuffer, RecvResult
+					Pkt.PacketBuffer.data(), RecvResult
 				);
 
 				SessInfo->MessageSize = RecvResult;
@@ -345,7 +399,7 @@ void Server::DoRecv(int SessionId)
 				// Check if the raw buffer received is a command or a normal message
 				bool Result{};
 
-				ClientContext* CltContext = new ClientContext{
+				ClientContext* Ctx = new ClientContext{
 					SessionList, SessionId, Pkt.RawBuffer.c_str(), Pkt.RawBuffer.size()
 				};
 
@@ -353,11 +407,13 @@ void Server::DoRecv(int SessionId)
 				if (strstr(Pkt.PacketId.c_str(), CMD_PACKET_ID))
 				{
 					// Execute the command
-					Command* Cmd = CmdManager->CheckReceivedCommand(CltContext);
+					Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
 
 					if (Cmd)
 					{
-						Result = Cmd->Execute(CltContext);
+						Result = Cmd->Execute(Ctx);
+						delete Ctx;	Ctx = nullptr;
+
 						if (!Result) break;
 					}
 				}
@@ -365,7 +421,8 @@ void Server::DoRecv(int SessionId)
 				else if (strstr(Pkt.PacketId.c_str(), MSG_PACKET_ID))
 				{
 					// Broadcast the message to all clients
-					Result = MsgSender->SendBroadcast(CltContext);
+					Result = MsgSender->SendBroadcast(Ctx);
+					delete Ctx;	Ctx = nullptr;
 
 					if (!Result)
 					{
@@ -378,8 +435,6 @@ void Server::DoRecv(int SessionId)
 				{
 					break;
 				}
-
-				delete CltContext;	CltContext = nullptr;
 			}
 		}
 		else if (RecvResult == 0)

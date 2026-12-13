@@ -39,11 +39,12 @@ private:
 	WSADATA     WsaData{};							/// Variable to initialize Winsock
 	sockaddr_in ServerAddress{};					/// Socket address to connect to server
 	SOCKET		ConnectSocket = INVALID_SOCKET;		/// Socket to connect to server
-	HANDLE      hThread{};
-	DWORD       dwThreadID{};
+	HANDLE HThread{ nullptr };
+	DWORD DwThreadId{};
 
 	PacketManager* PktManager{ nullptr };
 	ConsoleController* ConController{ nullptr };
 
+	bool ShouldRun{ true };
 	bool IsDebugging{ false };
 };

@@ -57,16 +57,16 @@ bool Client::Init(PacketManager* PktManager, ConsoleController* ConController)
 	printf("Connected to the server.\n");
 
 	// Create thread for receive message
-	hThread = CreateThread(
+	HThread = CreateThread(
 		NULL, 0,
 		RecvThread,	// Thread function
 		this,		// Passing argument
-		0, &dwThreadID
+		0, &DwThreadId
 	);
 
 	if (IsDebugging)
 	{
-		printf("RecvThread created. Handle[%p], ThreadID[%lu]\n", hThread, dwThreadID);
+		printf("RecvThread created. Handle[%p], ThreadID[%lu]\n", HThread, DwThreadId);
 		PktManager->TestInput();
 	}
 
@@ -79,7 +79,7 @@ void Client::Run()
 	memset(RawBuffer, '\0', BUFSIZ);
 
 	// Receive until the peer closes the connection
-	while (1)
+	while (ShouldRun)
 	{
 		int Result{};
 
@@ -109,11 +109,7 @@ void Client::Run()
 		if (Result == -1)
 		{
 			printf("Send failed: %d\n", WSAGetLastError());
-
-			closesocket(ConnectSocket);
-			WSACleanup();
-
-			return;
+			break;
 		}
 
 		if (IsDebugging)
@@ -125,6 +121,17 @@ void Client::Run()
 
 void Client::Exit() const
 {
+	if (HThread)
+	{
+		shutdown(ConnectSocket, SD_BOTH);	// Disable sends and recvs on this socket
+
+		// Wait for the thread to be ready to be closed (i.e. In its signaled state)
+		// INFINITE means the function will return only when the object is signaled
+		WaitForSingleObject(HThread, INFINITE);
+
+		CloseHandle(HThread);
+	}
+
 	// Close an existing socket
 	closesocket(ConnectSocket);
 
@@ -183,9 +190,18 @@ void Client::DoRecv()
 		PrintPrompt();
 	} while (1);
 
-	// Close the thread
-	Exit();
-	ExitProcess(0);
+	ShouldRun = false;
+
+	// Simulate the Enter key being pressed (Get past the getchar() call in Run())
+	INPUT_RECORD Inp{};
+	Inp.EventType = KEY_EVENT;
+	Inp.Event.KeyEvent.bKeyDown = true;
+	Inp.Event.KeyEvent.wRepeatCount = 1;
+	Inp.Event.KeyEvent.wVirtualKeyCode = VK_RETURN;
+	Inp.Event.KeyEvent.uChar.AsciiChar = '\r';
+
+	DWORD Written{};
+	WriteConsoleInputA(GetStdHandle(STD_INPUT_HANDLE), &Inp, 1, &Written);
 }
 
 void Client::PrintPrompt() const

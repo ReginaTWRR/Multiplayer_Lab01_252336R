@@ -56,6 +56,9 @@ private:
 	SOCKET      ClientSocket = INVALID_SOCKET;  /// Client socket to be created
 	int         ClientAddressLen{};				/// Length for sockaddr_in.
 
+	fd_set		ReadFds{};
+	TIMEVAL		Timeout{};						/// Struct timeval timeout
+
 	SessionInfo SessionList[MAX_SESSION_LIMIT]{};
 
 	int ClientCount{ 0 };	// Track the number of clients currently connected
