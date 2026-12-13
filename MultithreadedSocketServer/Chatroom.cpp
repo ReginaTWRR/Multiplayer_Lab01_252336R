@@ -15,3 +15,13 @@ bool Chatroom::Join(const string& Code) const
 
 	return false;
 }
+
+string Chatroom::GetName() const
+{
+	return Name;
+}
+
+string Chatroom::GetCode() const
+{
+	return JoinCode;
+}

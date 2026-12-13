@@ -22,7 +22,7 @@ public:
 
 	bool ResendQuery(ClientContext* Ctx);
 
-	void QuitQuery();
+	void QuitQuery(ClientContext* Ctx);
 
 private:
 	void DefineQueries();

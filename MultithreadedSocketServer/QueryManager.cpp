@@ -36,7 +36,7 @@ bool QueryManager::ResendQuery(ClientContext* Ctx)
 	return Session.ActiveQuery->Send(MsgSender, Session.Socket);
 }
 
-void QueryManager::QuitQuery()
+void QueryManager::QuitQuery(ClientContext* Ctx)
 {
 	// TODO: Implement quitting a query
 }
@@ -55,8 +55,7 @@ void QueryManager::DefineQueries()
 					{"join", "j"},
 					[this](ClientContext* Ctx) -> bool
 					{
-						// TODO: Implement joining an existing chatroom
-						return true;
+						return SendQuery(QueryType::ChatroomJoinAskCode, Ctx);
 					}
 				},
 				// Create a new chatroom
@@ -70,6 +69,7 @@ void QueryManager::DefineQueries()
 				}
 			}
 		},
+		// Ask for the name of a new chatroom that we are creating
 		Query{
 			QueryType::ChatroomCreateAskName,
 			"What would you like to name the chatroom?",
@@ -80,7 +80,7 @@ void QueryManager::DefineQueries()
 					{"quit", "q"},
 					[this](ClientContext* Ctx) -> bool
 					{
-						QuitQuery();
+						QuitQuery(Ctx);
 						return true;
 					}
 				},
@@ -91,6 +91,31 @@ void QueryManager::DefineQueries()
 					[this](ClientContext* Ctx) -> bool
 					{
 						return ChrManager->CreateNew(Ctx);
+					}
+				}
+			}
+		},
+		Query{
+			QueryType::ChatroomJoinAskCode,
+			"Please enter the join code: ",
+			{
+				// Quit chatroom joining
+				QueryResponse{
+					"Quit Chatroom Joining",
+					{"quit", "q"},
+					[this](ClientContext* Ctx) -> bool
+					{
+						QuitQuery(Ctx);
+						return true;
+					}
+				},
+				// Enter the join code of the chatroom
+				QueryResponse{
+					"Enter the Join Code (2-digit number)",
+					{""},
+					[this](ClientContext* Ctx) -> bool
+					{
+						return ChrManager->JoinExisting(Ctx);
 					}
 				}
 			}

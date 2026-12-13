@@ -17,7 +17,8 @@ enum class QueryType
 {
 	None,
 	ChatroomJoin,
-	ChatroomCreateAskName
+	ChatroomCreateAskName,
+	ChatroomJoinAskCode
 };
 
 struct QueryResponse

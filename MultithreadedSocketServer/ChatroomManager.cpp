@@ -11,9 +11,6 @@ bool ChatroomManager::Init(MessageSender* MsgSender)
 
 	this->MsgSender = MsgSender;
 
-	// Initialise the chatrooms vector
-	Chatrooms.reserve(MAX_CHATROOM_COUNT);
-
 	return true;
 }
 
@@ -27,16 +24,16 @@ bool ChatroomManager::CreateNew(ClientContext* Ctx)
 	Chatrooms.push_back(Chatroom{ ChatroomName, CurrentJoinCode });
 	Chatroom* NewChatroom = &Chatrooms.back();
 
-	// Add the client's reference to the chatroom
-	Ctx->SessionList[Ctx->SessionId].ActiveChatroom = NewChatroom;
-
-	// Let the client know that they are now in a chatroom
+	// Let the client know that they have created a new chatroom
 	SOCKET TargetSocket = Ctx->SessionList[Ctx->SessionId].Socket;
 	MsgSender->SendAMessage(
 		TargetSocket,
-		"Successfully created the \'" + ChatroomName + "\' chatroom.",
+		"Successfully created a chatroom. Join code: " + NewChatroom->GetCode(),
 		ANSOK_PACKET_ID
 	);
+
+	// Join the chatroom
+	JoinChatroom(NewChatroom, Ctx);
 
 	// Increment the join code
 	int iJoinCode = atoi(CurrentJoinCode.c_str());
@@ -48,4 +45,50 @@ bool ChatroomManager::CreateNew(ClientContext* Ctx)
 	CurrentJoinCode = string(chJoinCode);
 
 	return true;
+}
+
+bool ChatroomManager::JoinExisting(ClientContext* Ctx)
+{
+	if (Chatrooms.empty()) return false;
+
+	// Get the chatroom that we are attempting to join
+	string JoinCode = Ctx->MessageBuffer;
+
+	Chatroom* Chr = FindChatroomByCode(JoinCode);
+	if (!Chr) return false;
+
+	JoinChatroom(Chr, Ctx);
+
+	return true;
+}
+
+void ChatroomManager::JoinChatroom(Chatroom* Chr, ClientContext* Ctx)
+{
+	SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
+
+	// Add the client's reference to the chatroom
+	Session.ActiveChatroom = Chr;
+
+	// Let the client know that they are now in a chatroom
+	SOCKET TargetSocket = Session.Socket;
+	MsgSender->SendAMessage(
+		TargetSocket,
+		"Joined the \'" + Chr->GetName() + "\' chatroom.",
+		ANSOK_PACKET_ID
+	);
+}
+
+Chatroom* ChatroomManager::FindChatroomByCode(const string& JoinCode)
+{
+	if (Chatrooms.empty()) return nullptr;
+
+	for (Chatroom& Chr : Chatrooms)
+	{
+		if (Chr.GetCode() == JoinCode)
+		{
+			return &Chr;
+		}
+	}
+
+	return nullptr;
 }

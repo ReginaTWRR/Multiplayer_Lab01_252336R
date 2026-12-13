@@ -11,6 +11,10 @@ public:
 
 	bool Join(const string& Code) const;
 
+	// Getters
+	string GetName() const;
+	string GetCode() const;
+
 private:
 	string Name{};
 	string JoinCode{};
