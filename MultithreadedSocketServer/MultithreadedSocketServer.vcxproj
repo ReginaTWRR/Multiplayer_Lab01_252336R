@@ -139,6 +139,7 @@
     <ClCompile Include="CommandManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MessageSender.cpp" />
+    <ClCompile Include="Query.cpp" />
     <ClCompile Include="QueryManager.cpp" />
     <ClCompile Include="Server.cpp" />
   </ItemGroup>

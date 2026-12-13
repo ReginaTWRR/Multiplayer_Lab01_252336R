@@ -21,8 +21,10 @@ bool QueryManager::SendQuery(QueryType Type, SOCKET TargetSocket)
 	Query* Qry = FindQueryByType(Type);
 	if (!Qry) return false;
 
-	MsgSender->SendAMessage(TargetSocket, Qry->Prompt, QRY_PACKET_ID);
-	ActiveQueryType = Type;
+	ActiveQuery = Qry;
+
+	Qry->Send();
+	MsgSender->SendAMessage(TargetSocket, ActiveQuery->GetPrint(), QRY_PACKET_ID);
 
 	return true;
 }
@@ -58,13 +60,27 @@ void QueryManager::DefineQueries()
 	};
 }
 
+bool QueryManager::ReceiveResponse(const string& Message)
+{
+	bool Result{};
+
+	if (!ActiveQuery) return false;
+
+	Result = ActiveQuery->Receive(Message);
+	if (!Result) return false;
+
+	ActiveQuery = nullptr;
+
+	return true;
+}
+
 Query* QueryManager::FindQueryByType(QueryType Type)
 {
 	if (Queries.empty()) return nullptr;
 
 	for (Query& Qry : Queries)
 	{
-		if (Qry.Type == Type)
+		if (Qry.GetType() == Type)
 		{
 			return &Qry;
 		}

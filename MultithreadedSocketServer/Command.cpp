@@ -19,8 +19,7 @@ Command::Command(
 
 bool Command::Execute(ClientContext* Ctx)
 {
-	bool Result = Action(Ctx);
-	return Result;
+	return Action(Ctx);
 }
 
 /// <summary>

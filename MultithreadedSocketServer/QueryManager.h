@@ -16,7 +16,9 @@ public:
 	~QueryManager() = default;
 
 	bool Init(MessageSender* MsgSender);
+
 	bool SendQuery(QueryType Type, SOCKET TargetSocket);
+	bool ReceiveResponse(const string& Message);
 
 private:
 	void DefineQueries();
@@ -25,7 +27,7 @@ private:
 	Query* FindQueryByType(QueryType Type);
 
 	vector<Query> Queries{};
-	QueryType ActiveQueryType{ QueryType::None };
+	Query* ActiveQuery{ nullptr };
 
 	MessageSender* MsgSender{ nullptr };
 };

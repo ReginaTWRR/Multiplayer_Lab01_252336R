@@ -34,22 +34,28 @@ struct QueryResponse
 	}
 };
 
-struct Query
+class Query
 {
+public:
+	Query(
+		QueryType Type,
+		const string& Prompt,
+		const vector<QueryResponse>& Responses
+	);
+	~Query() = default;
+
+	void Send();
+	bool Receive(const string& Message);
+
+	string GetPrint() const;
+
+	// Getters
+	QueryType GetType() const;
+	
+private:
 	QueryType Type{};
 	string Prompt{};
 	vector<QueryResponse> Responses{};
 
 	int SendCount{ 0 };
-
-	Query(
-		QueryType Type,
-		const string& Prompt,
-		const vector<QueryResponse>& Responses
-	)
-		: Type{ Type }
-		, Prompt{ Prompt }
-		, Responses{ Responses }
-	{
-	}
 };

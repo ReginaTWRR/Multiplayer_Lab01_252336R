@@ -213,7 +213,7 @@ bool Client::InterpretPacket(const Packet& Pkt)
 	{
 		// Highlight the text
 		ConController->SetColor(COLOR_YELLOW);
-		printf("<%s\n\n", Pkt.RawBuffer.c_str());
+		printf("<%s>\n\n", Pkt.RawBuffer.c_str());
 		ConController->SetColor();
 	}
 	// The text is info
