@@ -199,6 +199,31 @@ int MessageSender::SendABroadcast(const SessionInfo* SessionList, const string& 
     return 0;
 }
 
+/// <summary>
+/// Function to send a message to all clients.
+/// </summary>
+/// <returns>0 if success, SOCKET_ERROR if an error was encountered.</returns>
+int MessageSender::SendABroadcast(ClientContext* Ctx, const string& Message)
+{
+    // TODO: Fix this, it doesn't work
+
+    int Result{};
+
+    // Loop through all connected clients in the chatroom and send them the message
+    SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
+    vector<SessionInfo>* Clients = Session.ActiveChatroom->GetClientsList();
+
+    for (const SessionInfo& Client : *Clients)
+    {
+        if (Client.Socket == INVALID_SOCKET) continue;
+
+        Result = SendAMessage(Client.Socket, Message);
+        if (Result == SOCKET_ERROR) return Result;
+    }
+
+    return 0;
+}
+
 int MessageSender::SendWelcome(SOCKET ClientSocket)
 {
     string WelcomeMessage = "Welcome to my Multithreaded Server! "

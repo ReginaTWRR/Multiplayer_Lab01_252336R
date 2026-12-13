@@ -6,14 +6,15 @@ Chatroom::Chatroom(const string& Name, const string& JoinCode)
 {
 }
 
-bool Chatroom::Join(const string& Code) const
+bool Chatroom::Join(ClientContext* Ctx)
 {
-	if (_stricmp(Code.c_str(), JoinCode.c_str()) == 0)
-	{
-		return true;
-	}
+	if (Clients.size() >= MAX_CLIENT_COUNT) return false;
 
-	return false;
+	// Add the client to the Clients vector
+	SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
+	Clients.push_back(Session);
+
+	return true;
 }
 
 string Chatroom::GetName() const
@@ -24,4 +25,9 @@ string Chatroom::GetName() const
 string Chatroom::GetCode() const
 {
 	return JoinCode;
+}
+
+vector<SessionInfo>* Chatroom::GetClientsList()
+{
+	return &Clients;
 }

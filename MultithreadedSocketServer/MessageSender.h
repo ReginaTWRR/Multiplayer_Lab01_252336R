@@ -43,7 +43,9 @@ public:
         SOCKET TargetSocket, const string& Message,
         const char* PacketId = INF_PACKET_ID
     );
+
     int SendABroadcast(const SessionInfo* SessionList, const string& Message);
+    int SendABroadcast(ClientContext* Ctx, const string& Message);
 
 private:
     int SendWelcome(SOCKET ClientSocket);
