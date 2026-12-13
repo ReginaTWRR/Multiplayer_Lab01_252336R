@@ -158,7 +158,9 @@ bool MessageSender::SendQuit(ClientContext* Ctx)
     return false;
 }
 
-int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
+int MessageSender::SendAMessage(
+    SOCKET TargetSocket, const string& Message, const char* PacketId
+)
 {
     if (TargetSocket == INVALID_SOCKET) return -1;
 
@@ -166,7 +168,7 @@ int MessageSender::SendAMessage(SOCKET TargetSocket, const string& Message)
         PacketData{ TXT_DATA_NAME, Message.c_str(), DataType::String }
     };
 
-    return PktManager->SendPacket(TargetSocket, INF_PACKET_ID, Datas);
+    return PktManager->SendPacket(TargetSocket, PacketId, Datas);
 }
 
 /// <summary>

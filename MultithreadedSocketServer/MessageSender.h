@@ -38,7 +38,10 @@ public:
     bool SendUserList(ClientContext* Ctx);
     bool SendQuit(ClientContext* Ctx);
 
-    int SendAMessage(SOCKET TargetSocket, const string& Message);
+    int SendAMessage(
+        SOCKET TargetSocket, const string& Message,
+        const char* PacketId = INF_PACKET_ID
+    );
     int SendABroadcast(const SessionInfo* SessionList, const string& Message);
 
 private:

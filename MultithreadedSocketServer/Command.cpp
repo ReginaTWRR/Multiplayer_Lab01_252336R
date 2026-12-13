@@ -10,7 +10,10 @@ Command::Command(
 	const vector<string>& Triggers,
 	const function<bool(ClientContext* Ctx)>& Action
 )
-	: Name{ Name }, Description{ Description }, Triggers{ Triggers }, Action{ Action }
+	: Name{ Name }
+	, Description{ Description }
+	, Triggers{ Triggers }
+	, Action{ Action }
 {
 }
 

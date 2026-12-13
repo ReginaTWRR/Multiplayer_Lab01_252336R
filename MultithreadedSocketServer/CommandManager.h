@@ -19,7 +19,7 @@ private:
 	void DefineCommands();
 	string GetHelpMenuPrint();
 
-	vector<Command> Commands;
+	vector<Command> Commands{};
 
 	Server* Svr{ nullptr };
 	MessageSender* MsgSender{ nullptr };

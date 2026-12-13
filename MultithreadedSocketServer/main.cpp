@@ -18,22 +18,25 @@ int main(void)
     Server* Svr = new Server{};
 
     PacketManager* PktManager = new PacketManager{};
-    CommandManager* CmdManager = new CommandManager{};
     MessageSender* MsgSender = new MessageSender{};
+    QueryManager* QryManager = new QueryManager{};
+    CommandManager* CmdManager = new CommandManager{};
 
     bool ShouldInitServer =
-        CmdManager->Init(Svr, MsgSender) &&
-        MsgSender->Init(Svr, PktManager);
+        MsgSender->Init(Svr, PktManager) &&
+        QryManager->Init(MsgSender) &&
+        CmdManager->Init(Svr, MsgSender);
 
-    if (ShouldInitServer && Svr->Init(PktManager, CmdManager, MsgSender))
+    if (ShouldInitServer && Svr->Init(PktManager, MsgSender, QryManager, CmdManager))
     {
         Svr->Run();
     }
 
     Svr->Exit();
 
-    delete MsgSender;       MsgSender = nullptr;
     delete CmdManager;      CmdManager = nullptr;
+    delete QryManager;      QryManager = nullptr;
+    delete MsgSender;       MsgSender = nullptr;
     delete PktManager;      PktManager = nullptr;
     delete Svr;             Svr = nullptr;
 

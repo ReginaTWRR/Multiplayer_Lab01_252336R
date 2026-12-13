@@ -1,0 +1,31 @@
+// A class to manage server queries.
+#pragma once
+
+#include "ClientContext.h"
+#include "MessageSender.h"
+#include "Query.h"
+
+#include <vector>
+
+using std::vector;
+
+class QueryManager final
+{
+public:
+	QueryManager() = default;
+	~QueryManager() = default;
+
+	bool Init(MessageSender* MsgSender);
+	bool SendQuery(QueryType Type, SOCKET TargetSocket);
+
+private:
+	void DefineQueries();
+
+	// Helper functions
+	Query* FindQueryByType(QueryType Type);
+
+	vector<Query> Queries{};
+	QueryType ActiveQueryType{ QueryType::None };
+
+	MessageSender* MsgSender{ nullptr };
+};

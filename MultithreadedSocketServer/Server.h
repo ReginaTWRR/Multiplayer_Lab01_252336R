@@ -11,8 +11,9 @@
 #pragma comment(lib, "Ws2_32.lib")
 
 #include "PacketManager.h"
-#include "CommandManager.h"
 #include "MessageSender.h"
+#include "QueryManager.h"
+#include "CommandManager.h"
 
 #define DEFAULT_PORT      7890
 #define MAX_SESSION_LIMIT 100
@@ -25,8 +26,9 @@ public:
 
 	bool Init(
 		PacketManager* PktManager,
-		CommandManager* CmdManager,
-		MessageSender* MsgSender
+		MessageSender* MsgSender,
+		QueryManager* QryManager,
+		CommandManager* CmdManager
 	);
 	void Run();
 	void Exit() const;
@@ -64,8 +66,9 @@ private:
 	int ClientCount{ 0 };	// Track the number of clients currently connected
 
 	PacketManager* PktManager{ nullptr };
-	CommandManager* CmdManager{ nullptr };
 	MessageSender* MsgSender{ nullptr };
+	QueryManager* QryManager{ nullptr };
+	CommandManager* CmdManager{ nullptr };
 };
 
 // Need to have this struct to pass information into the RecvThread() function

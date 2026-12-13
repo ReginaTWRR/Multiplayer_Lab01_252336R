@@ -6,7 +6,7 @@
 
 using std::string;
 
-class ConsoleController
+class ConsoleController final
 {
 public:
 	ConsoleController() = default;

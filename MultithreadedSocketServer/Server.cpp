@@ -2,19 +2,23 @@
 #include <conio.h>
 
 bool Server::Init(
-	PacketManager* PktManager, CommandManager* CmdManager, MessageSender* MsgSender
+	PacketManager* PktManager,
+	MessageSender* MsgSender,
+	QueryManager* QryManager,
+	CommandManager* CmdManager
 )
 {
 	// Initialise dependencies
-	if (!PktManager || !CmdManager || !MsgSender)
+	if (!PktManager || !MsgSender || !QryManager || !CmdManager)
 	{
 		printf("Server: Failed to initialise dependencies.");
 		return false;
 	}
 
 	this->PktManager = PktManager;
-	this->CmdManager = CmdManager;
 	this->MsgSender = MsgSender;
+	this->QryManager = QryManager;
+	this->CmdManager = CmdManager;
 
 	// Used to return function results
 	int Result{};
@@ -96,7 +100,9 @@ bool Server::Init(
 
 void Server::Run()
 {
-	int Result{};
+	int iResult{};
+	bool bResult{};
+
 	int SessionId{};
 
 	// Create a socket for accepting incoming requests
@@ -105,11 +111,16 @@ void Server::Run()
 	// Main loop
 	do
 	{
-		// Check if we should exit the program
+		// Check if we should quit the program
 		if (_kbhit())
 		{
 			char key = _getch();
-			if (key == 0x1b) break;
+			
+			if (key == 0x1b)
+			{
+				printf("Escape key press detected. Quitting the program...");
+				break;
+			}
 		}
 
 		// Filter client sockets to see which ones are ready to read and write
@@ -119,14 +130,14 @@ void Server::Run()
 		Timeout.tv_sec = 5.f;
 		Timeout.tv_usec = 0.f;
 
-		Result = select(0, &ReadFds, nullptr, nullptr, &Timeout);
+		iResult = select(0, &ReadFds, nullptr, nullptr, &Timeout);
 
-		if (Result == 0)
+		if (iResult == 0)
 		{
 			// So that we can check the ESC key again
 			continue;
 		}
-		else if (Result == SOCKET_ERROR)
+		else if (iResult == SOCKET_ERROR)
 		{
 			printf("Select failed with error: %d\n", WSAGetLastError());
 			break;
@@ -173,9 +184,19 @@ void Server::Run()
 		);
 
 		// Send the initiation message to the client
-		Result = MsgSender->SendInitiation(SessionList, ClientSocket);
+		iResult = MsgSender->SendInitiation(SessionList, ClientSocket);
 
-		if (Result == SOCKET_ERROR)
+		if (iResult == SOCKET_ERROR)
+		{
+			printf("Send failed: %d\n", WSAGetLastError());
+			CloseSession(SessionId);
+			return;
+		}
+
+		// Send the chatroom query to the client
+		bResult = QryManager->SendQuery(QueryType::Chatroom, ClientSocket);
+
+		if (bResult == false)
 		{
 			printf("Send failed: %d\n", WSAGetLastError());
 			CloseSession(SessionId);

@@ -12,12 +12,13 @@ using std::string;
 using std::vector;
 
 constexpr const char* INF_PACKET_ID = "INF";
+constexpr const char* QRY_PACKET_ID = "QRY";
 constexpr const char* CMD_PACKET_ID = "CMD";
 constexpr const char* MSG_PACKET_ID = "MSG";
 
 constexpr const char* TXT_DATA_NAME = "TXT";
 
-class PacketManager
+class PacketManager final
 {
 public:
 	PacketManager() = default;

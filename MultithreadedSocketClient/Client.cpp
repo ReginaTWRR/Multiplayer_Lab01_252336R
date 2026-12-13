@@ -57,16 +57,16 @@ bool Client::Init(PacketManager* PktManager, ConsoleController* ConController)
 	printf("Connected to the server.\n");
 
 	// Create thread for receive message
-	HThread = CreateThread(
+	hThread = CreateThread(
 		NULL, 0,
 		RecvThread,	// Thread function
 		this,		// Passing argument
-		0, &DwThreadId
+		0, &dwThreadId
 	);
 
 	if (IsDebugging)
 	{
-		printf("RecvThread created. Handle[%p], ThreadID[%lu]\n", HThread, DwThreadId);
+		printf("RecvThread created. Handle[%p], ThreadID[%lu]\n", hThread, dwThreadId);
 		PktManager->TestInput();
 	}
 
@@ -121,15 +121,15 @@ void Client::Run()
 
 void Client::Exit() const
 {
-	if (HThread)
+	if (hThread)
 	{
 		shutdown(ConnectSocket, SD_BOTH);	// Disable sends and recvs on this socket
 
 		// Wait for the thread to be ready to be closed (i.e. In its signaled state)
 		// INFINITE means the function will return only when the object is signaled
-		WaitForSingleObject(HThread, INFINITE);
+		WaitForSingleObject(hThread, INFINITE);
 
-		CloseHandle(HThread);
+		CloseHandle(hThread);
 	}
 
 	// Close an existing socket
