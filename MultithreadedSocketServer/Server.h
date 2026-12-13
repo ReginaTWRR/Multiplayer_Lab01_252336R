@@ -77,6 +77,6 @@ private:
 // as one parameter.
 struct ThreadContext
 {
-	Server* Srv{ nullptr };
+	Server* Svr{ nullptr };
 	int SessionId{};
 };

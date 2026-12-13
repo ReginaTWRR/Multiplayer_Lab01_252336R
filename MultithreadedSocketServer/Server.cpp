@@ -194,7 +194,13 @@ void Server::Run()
 		}
 
 		// Send the chatroom query to the client
-		bResult = QryManager->SendQuery(QueryType::ChatroomJoin, ClientSocket);
+		ClientContext* CltContext = new ClientContext{
+			SessionList, SessionId, "", 0
+		};
+
+		bResult = QryManager->SendQuery(QueryType::ChatroomJoin, CltContext);
+
+		delete CltContext;	CltContext = nullptr;
 
 		if (bResult == false)
 		{
@@ -204,14 +210,14 @@ void Server::Run()
 		}
 
 		// Create thread for new connected session
-		ThreadContext* Ctx = new ThreadContext{
+		ThreadContext* TrdContext = new ThreadContext{
 			this, SessionId
 		};
 
 		*hThread = CreateThread(
 			NULL, 0,
-			RecvThread,				// Thread function
-			Ctx,					// Passing argument
+			RecvThread,					// Thread function
+			TrdContext,					// Passing argument
 			0, &SessInfo->dwThreadID
 		);
 
@@ -219,8 +225,8 @@ void Server::Run()
 		if (*hThread == NULL)
 		{
 			printf("Create thread failed with error: %d", WSAGetLastError());
+			delete TrdContext;	TrdContext = nullptr;
 			CloseSession(SessionId);
-			delete Ctx;
 		}
 	} while (1);
 
@@ -361,12 +367,11 @@ void Server::CloseSession(int SessionId)
 DWORD WINAPI Server::RecvThread(void* arg)
 {
 	ThreadContext* Ctx = (ThreadContext*)arg;
-	Server* Srv = Ctx->Srv;
+	Server* Svr = Ctx->Svr;
 	int SessionId = Ctx->SessionId;
+	delete Ctx;	Ctx = nullptr;
 
-	delete Ctx;
-
-	Srv->DoRecv(SessionId);
+	Svr->DoRecv(SessionId);
 
 	return 0;
 }
@@ -459,8 +464,7 @@ bool Server::InterpretPacket(const Packet& Pkt, ClientContext* Ctx)
 
 		if (!Result)
 		{
-			SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
-			QryManager->ResendQuery(SenderSocket);
+			QryManager->ResendQuery(Ctx);
 		}
 	}
 	// The text is a command

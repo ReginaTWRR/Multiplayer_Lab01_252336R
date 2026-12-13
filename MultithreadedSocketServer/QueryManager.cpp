@@ -17,19 +17,23 @@ bool QueryManager::Init(ChatroomManager* ChrManager, MessageSender* MsgSender)
 	return true;
 }
 
-bool QueryManager::SendQuery(QueryType Type, SOCKET TargetSocket)
+bool QueryManager::SendQuery(QueryType Type, ClientContext* Ctx)
 {
 	Query* Qry = FindQueryByType(Type);
 	if (!Qry) return false;
 
-	ActiveQuery = Qry;
-	return ActiveQuery->Send(MsgSender, TargetSocket);
+	SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
+	Session.ActiveQuery = Qry;
+
+	return Qry->Send(MsgSender, Session.Socket);
 }
 
-bool QueryManager::ResendQuery(SOCKET TargetSocket)
+bool QueryManager::ResendQuery(ClientContext* Ctx)
 {
-	if (!ActiveQuery) return false;
-	return ActiveQuery->Send(MsgSender, TargetSocket);
+	SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
+	if (!Session.ActiveQuery) return false;
+
+	return Session.ActiveQuery->Send(MsgSender, Session.Socket);
 }
 
 void QueryManager::QuitQuery()
@@ -61,10 +65,7 @@ void QueryManager::DefineQueries()
 					{"create", "c"},
 					[this](ClientContext* Ctx) -> bool
 					{
-						SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
-						return SendQuery(
-							QueryType::ChatroomCreateAskName, SenderSocket
-						);
+						return SendQuery(QueryType::ChatroomCreateAskName, Ctx);
 					}
 				}
 			}
@@ -101,17 +102,18 @@ bool QueryManager::ReceiveResponse(ClientContext* Ctx)
 {
 	bool Result{};
 
-	if (!ActiveQuery) return false;
+	SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
+	if (!Session.ActiveQuery) return false;
 
-	Query* AnsweredQuery = ActiveQuery;
-	ActiveQuery = nullptr;	// The query response's action might start a new query
+	Query* AnsweredQuery = Session.ActiveQuery;
+	Session.ActiveQuery = nullptr;	// The query response's action might start a new query
 
 	Result = AnsweredQuery->Receive(Ctx);
 
 	if (!Result)
 	{
 		// The response was invalid, so this query is still active
-		ActiveQuery = AnsweredQuery;
+		Session.ActiveQuery = AnsweredQuery;
 		return false;
 	}
 
