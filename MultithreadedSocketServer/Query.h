@@ -3,6 +3,7 @@
 #pragma once
 
 #include "ClientContext.h"
+#include "MessageSender.h"
 
 #include <string>
 #include <vector>
@@ -47,15 +48,15 @@ public:
 	);
 	~Query() = default;
 
-	void Send();
+	bool Send(MessageSender* MsgSender, SOCKET TargetSocket);
 	bool Receive(ClientContext* Ctx);
-
-	string GetPrint() const;
 
 	// Getters
 	QueryType GetType() const;
 	
 private:
+	string GetPrint() const;
+
 	QueryType Type{};
 	string Prompt{};
 	vector<QueryResponse> Responses{};

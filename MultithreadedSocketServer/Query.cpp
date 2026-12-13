@@ -13,9 +13,15 @@ Query::Query(
 {
 }
 
-void Query::Send()
+bool Query::Send(MessageSender* MsgSender, SOCKET TargetSocket)
 {
+	if (!MsgSender) return false;
+
+	MsgSender->SendAMessage(TargetSocket, GetPrint(), QRY_PACKET_ID);
+
 	++SendCount;
+
+	return true;
 }
 
 bool Query::Receive(ClientContext* Ctx)
@@ -26,7 +32,8 @@ bool Query::Receive(ClientContext* Ctx)
 	{
 		for (const string& Answer : Response.Answers)
 		{
-			if (Message.rfind(Answer, 0) == 0)
+			// Empty answers are free-response queries
+			if (Answer.empty() || Answer == Message)
 			{
 				return Response.Action(Ctx);
 			}
@@ -34,6 +41,11 @@ bool Query::Receive(ClientContext* Ctx)
 	}
 
 	return false;
+}
+
+QueryType Query::GetType() const
+{
+	return Type;
 }
 
 string Query::GetPrint() const
@@ -56,9 +68,4 @@ string Query::GetPrint() const
 	}
 
 	return Print;
-}
-
-QueryType Query::GetType() const
-{
-	return Type;
 }

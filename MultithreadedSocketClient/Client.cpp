@@ -97,14 +97,26 @@ void Client::Run()
 		RawBuffer[i] = '\0';	// In case '\n' is not encountered in the loop
 
 		// Before sending the message over, put it into a packet
-		const char* PacketId = (RawBuffer[0] == '/') ?
-								CMD_PACKET_ID : MSG_PACKET_ID;
+		string PacketId{};
+
+		if (IsAnsweringQuery)
+		{
+			PacketId = QRYANS_PACKET_ID;
+		}
+		else if (RawBuffer[0] == '/')
+		{
+			PacketId = CMD_PACKET_ID;
+		}
+		else
+		{
+			PacketId = MSG_PACKET_ID;
+		}
 
 		vector<PacketData> Datas = {
 			PacketData{ TXT_DATA_NAME, RawBuffer, DataType::String }
 		};
 
-		Result = PktManager->SendPacket(ConnectSocket, PacketId, Datas);
+		Result = PktManager->SendPacket(ConnectSocket, PacketId.c_str(), Datas);
 
 		if (Result == -1)
 		{
@@ -208,22 +220,37 @@ void Client::DoRecv()
 bool Client::InterpretPacket(const Packet& Pkt)
 {
 	// Check if the raw buffer received is a query or some normal info
+	const char* PktId = Pkt.PacketId.c_str();
+	const char* Message = Pkt.RawBuffer.c_str();
+
 	// The text is a query
-	if (strstr(Pkt.PacketId.c_str(), QRY_PACKET_ID))
+	if (strstr(PktId, QRY_PACKET_ID))
 	{
-		// Highlight the text
+		// Highlight the text in yellow
 		ConController->SetColor(COLOR_YELLOW);
-		printf("<%s>\n\n", Pkt.RawBuffer.c_str());
+		printf("<%s>\n\n", Message);
 		ConController->SetColor();
+
+		IsAnsweringQuery = true;
+	}
+	// The text indicates that the previous query answer was ok
+	else if (strstr(PktId, ANSOK_PACKET_ID))
+	{
+		// Highlight the text in blue
+		ConController->SetColor(COLOR_BLUE);
+		printf("<%s>\n\n", Message);
+		ConController->SetColor();
+
+		IsAnsweringQuery = false;
 	}
 	// The text is info
-	else if (strstr(Pkt.PacketId.c_str(), INF_PACKET_ID))
+	else if (strstr(PktId, INF_PACKET_ID))
 	{
 		// Just show it on the console normally
-		printf("<%s>\n\n", Pkt.RawBuffer.c_str());
+		printf("<%s>\n\n", Message);
 	}
 	// The text is a signal that we should clear the console screen
-	else if (strstr(Pkt.PacketId.c_str(), CLS_PACKET_ID))
+	else if (strstr(PktId, CLS_PACKET_ID))
 	{
 		// Clear screen
 		system("cls");

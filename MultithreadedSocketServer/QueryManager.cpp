@@ -23,11 +23,18 @@ bool QueryManager::SendQuery(QueryType Type, SOCKET TargetSocket)
 	if (!Qry) return false;
 
 	ActiveQuery = Qry;
+	return ActiveQuery->Send(MsgSender, TargetSocket);
+}
 
-	Qry->Send();
-	MsgSender->SendAMessage(TargetSocket, ActiveQuery->GetPrint(), QRY_PACKET_ID);
+bool QueryManager::ResendQuery(SOCKET TargetSocket)
+{
+	if (!ActiveQuery) return false;
+	return ActiveQuery->Send(MsgSender, TargetSocket);
+}
 
-	return true;
+void QueryManager::QuitQuery()
+{
+	// TODO: Implement quitting a query
 }
 
 void QueryManager::DefineQueries()
@@ -54,7 +61,35 @@ void QueryManager::DefineQueries()
 					{"create", "c"},
 					[this](ClientContext* Ctx) -> bool
 					{
-						return ChrManager->AskNewChatroomName(Ctx);
+						SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+						return SendQuery(
+							QueryType::ChatroomCreateAskName, SenderSocket
+						);
+					}
+				}
+			}
+		},
+		Query{
+			QueryType::ChatroomCreateAskName,
+			"What would you like to name the chatroom?",
+			{
+				// Quit chatroom creation
+				QueryResponse{
+					"Quit Chatroom Creation",
+					{"quit", "q"},
+					[this](ClientContext* Ctx) -> bool
+					{
+						QuitQuery();
+						return true;
+					}
+				},
+				// Enter a name for the chatroom
+				QueryResponse{
+					"Enter a Name",
+					{""},
+					[this](ClientContext* Ctx) -> bool
+					{
+						return ChrManager->CreateNew(Ctx);
 					}
 				}
 			}
@@ -68,10 +103,17 @@ bool QueryManager::ReceiveResponse(ClientContext* Ctx)
 
 	if (!ActiveQuery) return false;
 
-	Result = ActiveQuery->Receive(Ctx);
-	if (!Result) return false;
+	Query* AnsweredQuery = ActiveQuery;
+	ActiveQuery = nullptr;	// The query response's action might start a new query
 
-	ActiveQuery = nullptr;
+	Result = AnsweredQuery->Receive(Ctx);
+
+	if (!Result)
+	{
+		// The response was invalid, so this query is still active
+		ActiveQuery = AnsweredQuery;
+		return false;
+	}
 
 	return true;
 }

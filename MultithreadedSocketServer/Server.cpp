@@ -449,8 +449,22 @@ bool Server::InterpretPacket(const Packet& Pkt, ClientContext* Ctx)
 	// Check if the raw buffer received is a command or a normal message
 	bool Result{};
 
+	const char* PktId = Pkt.PacketId.c_str();
+
+	// The text is an answer to a query
+	if (strstr(PktId, QRYANS_PACKET_ID))
+	{
+		// Receive the answer
+		Result = QryManager->ReceiveResponse(Ctx);
+
+		if (!Result)
+		{
+			SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+			QryManager->ResendQuery(SenderSocket);
+		}
+	}
 	// The text is a command
-	if (strstr(Pkt.PacketId.c_str(), CMD_PACKET_ID))
+	else if (strstr(PktId, CMD_PACKET_ID))
 	{
 		// Execute the command
 		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
@@ -462,7 +476,7 @@ bool Server::InterpretPacket(const Packet& Pkt, ClientContext* Ctx)
 		}
 	}
 	// The text is a message
-	else if (strstr(Pkt.PacketId.c_str(), MSG_PACKET_ID))
+	else if (strstr(PktId, MSG_PACKET_ID))
 	{
 		// Broadcast the message to all clients
 		Result = MsgSender->SendBroadcast(Ctx);

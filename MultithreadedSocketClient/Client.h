@@ -44,9 +44,11 @@ private:
 	HANDLE		hThread{ nullptr };
 	DWORD		dwThreadId{};
 
-	PacketManager* PktManager{ nullptr };
-	ConsoleController* ConController{ nullptr };
+	bool IsAnsweringQuery{ false };
 
 	bool ShouldRun{ true };
 	bool IsDebugging{ false };
+
+	PacketManager* PktManager{ nullptr };
+	ConsoleController* ConController{ nullptr };
 };

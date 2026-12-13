@@ -11,11 +11,14 @@
 using std::string;
 using std::vector;
 
-constexpr const char* INF_PACKET_ID = "INF";
-constexpr const char* QRY_PACKET_ID = "QRY";
-constexpr const char* CMD_PACKET_ID = "CMD";
-constexpr const char* MSG_PACKET_ID = "MSG";
-constexpr const char* CLS_PACKET_ID = "CLS";
+constexpr const char* INF_PACKET_ID = "INF";		// Sent by server
+constexpr const char* CMD_PACKET_ID = "CMD";		// Sent by client
+constexpr const char* MSG_PACKET_ID = "MSG";		// Sent by client
+constexpr const char* CLS_PACKET_ID = "CLS";		// Sent by server
+
+constexpr const char* QRY_PACKET_ID = "QRY";		// Sent by server
+constexpr const char* QRYANS_PACKET_ID = "QRYANS";	// Sent by client
+constexpr const char* ANSOK_PACKET_ID = "ANSOK";	// Sent by server
 
 constexpr const char* TXT_DATA_NAME = "TXT";
 

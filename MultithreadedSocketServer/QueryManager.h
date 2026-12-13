@@ -20,6 +20,10 @@ public:
 	bool SendQuery(QueryType Type, SOCKET TargetSocket);
 	bool ReceiveResponse(ClientContext* Ctx);
 
+	bool ResendQuery(SOCKET TargetSocket);
+
+	void QuitQuery();
+
 private:
 	void DefineQueries();
 

@@ -17,10 +17,9 @@ public:
 	~ChatroomManager() = default;
 
 	bool Init(MessageSender* MsgSender);
-	bool AskNewChatroomName(ClientContext* Ctx);
+	bool CreateNew(ClientContext* Ctx);
 
 private:
-	bool CreateNew(const string& Name);
 
 	vector<Chatroom> Chatrooms{};
 	string CurrentJoinCode{ "01" };

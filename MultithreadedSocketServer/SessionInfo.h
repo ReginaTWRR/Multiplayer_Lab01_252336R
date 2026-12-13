@@ -1,6 +1,7 @@
 #pragma once
 
 #include <WinSock2.h>
+#include "Chatroom.h"
 
 #define DEFAULT_BUFLEN      8192
 #define MAX_SESSION_LIMIT   100
@@ -15,4 +16,5 @@ struct SessionInfo {
     DWORD               dwThreadID;                    // unsigned long
     CRITICAL_SECTION    cs_SessionList;
     // more information, what you need for your server.
+    Chatroom*           ActiveChatroom{ nullptr };
 };
