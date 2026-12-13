@@ -173,7 +173,8 @@ void Client::DoRecv()
 
 			while (PktManager->UsePacket(Pkt))
 			{
-				printf("<%s>\n\n", Pkt.RawBuffer.c_str());
+				bool bResult = InterpretPacket(Pkt);
+				if (!bResult) break;
 			}
 		}
 		else if (RecvResult == 0)
@@ -202,6 +203,32 @@ void Client::DoRecv()
 
 	DWORD Written{};
 	WriteConsoleInputA(GetStdHandle(STD_INPUT_HANDLE), &Inp, 1, &Written);
+}
+
+bool Client::InterpretPacket(const Packet& Pkt)
+{
+	// Check if the raw buffer received is a query or some normal info
+	// The text is a query
+	if (strstr(Pkt.PacketId.c_str(), QRY_PACKET_ID))
+	{
+		// Highlight the text
+		ConController->SetColor(COLOR_YELLOW);
+		printf("<%s\n\n", Pkt.RawBuffer.c_str());
+		ConController->SetColor();
+	}
+	// The text is info
+	else if (strstr(Pkt.PacketId.c_str(), INF_PACKET_ID))
+	{
+		// Just show it on the console normally
+		printf("<%s>\n\n", Pkt.RawBuffer.c_str());
+	}
+	// The text is not a packet type that the client recognises
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
 
 void Client::PrintPrompt() const

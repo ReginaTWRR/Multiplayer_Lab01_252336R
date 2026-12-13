@@ -34,6 +34,8 @@ private:
 	void DoRecv();
 
 	// Helper functions
+	bool InterpretPacket(const Packet& Pkt);
+
 	void PrintPrompt() const;
 
 	WSADATA     WsaData{};							/// Variable to initialize Winsock

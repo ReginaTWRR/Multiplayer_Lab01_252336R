@@ -48,6 +48,8 @@ private:
 	void DoRecv(int SessionID);
 
 	// Helper functions
+	bool InterpretPacket(const Packet& Pkt, ClientContext* Ctx);
+
 	void ReportBytesBufferReceived(int MessageSize, char MessageBuffer[]);
 	void ReportBytesBufferReceived(const string& MessageBuffer) const;
 

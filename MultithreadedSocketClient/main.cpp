@@ -15,6 +15,8 @@ int main(void)
     PacketManager* PktManager = new PacketManager{};
     ConsoleController* ConController = new ConsoleController{};
 
+    ConController->Init();
+
     if (Clt->Init(PktManager, ConController))
     {
         Clt->Run();

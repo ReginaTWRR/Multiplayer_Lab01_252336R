@@ -2,19 +2,19 @@
 
 void ConsoleController::Init()
 {
-	HConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+	hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
 }
 
 void ConsoleController::SaveCursorPosition()
 {
 	CONSOLE_SCREEN_BUFFER_INFO ConsoleSBInfo{};
-	GetConsoleScreenBufferInfo(HConsole, &ConsoleSBInfo);
+	GetConsoleScreenBufferInfo(hConsole, &ConsoleSBInfo);
 	CursorPosition = &ConsoleSBInfo.dwCursorPosition;
 }
 
 void ConsoleController::MoveCursorToSavedPosition()
 {
-	SetConsoleCursorPosition(HConsole, *CursorPosition);
+	SetConsoleCursorPosition(hConsole, *CursorPosition);
 	CursorPosition = nullptr;
 }
 
@@ -33,4 +33,9 @@ void ConsoleController::SlowPrint(
 	}
 
 	Sleep(PauseAfterFinishMs);
+}
+
+void ConsoleController::SetColor(int TextColor, int BgColor) const
+{
+	SetConsoleTextAttribute(hConsole, (BgColor << 4) | TextColor);	// Bitshift operations
 }

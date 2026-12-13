@@ -417,45 +417,15 @@ void Server::DoRecv(int SessionId)
 
 				ReportBytesBufferReceived(Pkt.PacketBuffer);
 
-				// Check if the raw buffer received is a command or a normal message
-				bool Result{};
-
 				ClientContext* Ctx = new ClientContext{
 					SessionList, SessionId, Pkt.RawBuffer.c_str(), Pkt.RawBuffer.size()
 				};
 
-				// The text is a command
-				if (strstr(Pkt.PacketId.c_str(), CMD_PACKET_ID))
-				{
-					// Execute the command
-					Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
+				bool bResult = InterpretPacket(Pkt, Ctx);
 
-					if (Cmd)
-					{
-						Result = Cmd->Execute(Ctx);
-						delete Ctx;	Ctx = nullptr;
+				delete Ctx;	Ctx = nullptr;
 
-						if (!Result) break;
-					}
-				}
-				// The text is a message
-				else if (strstr(Pkt.PacketId.c_str(), MSG_PACKET_ID))
-				{
-					// Broadcast the message to all clients
-					Result = MsgSender->SendBroadcast(Ctx);
-					delete Ctx;	Ctx = nullptr;
-
-					if (!Result)
-					{
-						printf("Send failed: %d\n", WSAGetLastError());
-						break;
-					}
-				}
-				// The text is not a packet type that the server recognises
-				else
-				{
-					break;
-				}
+				if (!bResult) break;
 			}
 		}
 		else if (RecvResult == 0)
@@ -472,6 +442,44 @@ void Server::DoRecv(int SessionId)
 
 	// Close the session
 	CloseSession(SessionId);
+}
+
+bool Server::InterpretPacket(const Packet& Pkt, ClientContext* Ctx)
+{
+	// Check if the raw buffer received is a command or a normal message
+	bool Result{};
+
+	// The text is a command
+	if (strstr(Pkt.PacketId.c_str(), CMD_PACKET_ID))
+	{
+		// Execute the command
+		Command* Cmd = CmdManager->CheckReceivedCommand(Ctx);
+
+		if (Cmd)
+		{
+			Result = Cmd->Execute(Ctx);
+			if (!Result) return false;
+		}
+	}
+	// The text is a message
+	else if (strstr(Pkt.PacketId.c_str(), MSG_PACKET_ID))
+	{
+		// Broadcast the message to all clients
+		Result = MsgSender->SendBroadcast(Ctx);
+		
+		if (!Result)
+		{
+			printf("Send failed: %d\n", WSAGetLastError());
+			return false;
+		}
+	}
+	// The text is not a packet type that the server recognises
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
 
 void Server::ReportBytesBufferReceived(int MessageSize, char MessageBuffer[])
