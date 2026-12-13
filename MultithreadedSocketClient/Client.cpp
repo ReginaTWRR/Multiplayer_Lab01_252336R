@@ -222,6 +222,12 @@ bool Client::InterpretPacket(const Packet& Pkt)
 		// Just show it on the console normally
 		printf("<%s>\n\n", Pkt.RawBuffer.c_str());
 	}
+	// The text is a signal that we should clear the console screen
+	else if (strstr(Pkt.PacketId.c_str(), CLS_PACKET_ID))
+	{
+		// Clear screen
+		system("cls");
+	}
 	// The text is not a packet type that the client recognises
 	else
 	{

@@ -52,6 +52,16 @@ void CommandManager::DefineCommands()
 				return MsgSender->SendUserList(Ctx);
 			}
 		},
+		// Clear
+		Command{
+			"Clear",
+			"Clear the screen and all chat messages.",
+			{"/clear", "/clr", "/c"},
+			[this](ClientContext* Ctx) -> bool
+			{
+				return MsgSender->SendClearConsole(Ctx);
+			}
+		},
 		// Quit
 		Command{
 			"Quit",

@@ -139,6 +139,13 @@ bool MessageSender::SendUserList(ClientContext* Ctx)
     return true;
 }
 
+bool MessageSender::SendClearConsole(ClientContext* Ctx)
+{
+    SOCKET SenderSocket = Ctx->SessionList[Ctx->SessionId].Socket;
+    SendAMessage(SenderSocket, "", CLS_PACKET_ID);
+    return true;
+}
+
 /// <summary>
 /// This function is called from the Server's RequestCloseClient()
 /// </summary>
@@ -155,7 +162,7 @@ bool MessageSender::SendQuit(ClientContext* Ctx)
                             "] has left the server. Goodbye!";
     SendABroadcast(Ctx->SessionList, QuitMessage);
 
-    return false;
+    return true;
 }
 
 int MessageSender::SendAMessage(

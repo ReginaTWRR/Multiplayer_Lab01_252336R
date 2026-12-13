@@ -36,6 +36,7 @@ public:
     bool SendBroadcast(ClientContext* Ctx);
     bool SendWhisper(ClientContext* Ctx);
     bool SendUserList(ClientContext* Ctx);
+    bool SendClearConsole(ClientContext* Ctx);
     bool SendQuit(ClientContext* Ctx);
 
     int SendAMessage(

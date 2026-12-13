@@ -15,6 +15,7 @@ constexpr const char* INF_PACKET_ID = "INF";
 constexpr const char* QRY_PACKET_ID = "QRY";
 constexpr const char* CMD_PACKET_ID = "CMD";
 constexpr const char* MSG_PACKET_ID = "MSG";
+constexpr const char* CLS_PACKET_ID = "CLS";
 
 constexpr const char* TXT_DATA_NAME = "TXT";
 
