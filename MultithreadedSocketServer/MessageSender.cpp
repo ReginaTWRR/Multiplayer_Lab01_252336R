@@ -48,7 +48,7 @@ bool MessageSender::SendBroadcast(ClientContext* Ctx)
     int Result{};
 
     // Send out the broadcast
-    Result = SendABroadcast(Ctx->SessionList, BroadcastMessage);
+    Result = SendABroadcast(Ctx, BroadcastMessage);
     if (Result == SOCKET_ERROR) IsSuccess = false;
 
     if (!IsSuccess)

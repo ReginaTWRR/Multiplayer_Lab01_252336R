@@ -19,6 +19,10 @@
 #define DEFAULT_BUFLEN 1024
 #define DEFAULT_PORT   7890
 
+// TODO: Every client should own its own PacketManager. Don't make it from main
+// because every client would then be using the same PacketManager. This might
+// corrupt RawPackets, ProcessedPackets, and CurrentPackets.
+
 class Client final
 {
 public:

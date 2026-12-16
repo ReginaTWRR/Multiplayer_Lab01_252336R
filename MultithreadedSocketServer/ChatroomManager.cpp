@@ -66,6 +66,9 @@ void ChatroomManager::JoinChatroom(Chatroom* Chr, ClientContext* Ctx)
 {
 	SessionInfo& Session = Ctx->SessionList[Ctx->SessionId];
 
+	// Join the chatroom
+	Chr->Join(Ctx);
+
 	// Add the client's reference to the chatroom
 	Session.ActiveChatroom = Chr;
 
